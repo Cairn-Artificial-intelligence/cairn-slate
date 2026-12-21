@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cairn Slate — Local Rust AI Workbench</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Cairn Stone / Chalk / Obsidian Design Tokens */
+      --bg-light: #f4f3ef;
+      --surface-light: #fcfbf8;
+      --surface-inset-light: #ebe9e2;
+      --ink-light: #181816;
+      --ink-muted-light: #4d4c47;
+      --border-light: #c9c5ba;
+      --border-strong-light: #7c786e;
+      --accent-light: #181816;
+      --accent-ink-light: #fcfbf8;
+      --focus-light: #9a3412;
+
+      --fork-line-light: #b45309;
+      --fork-bg-light: #fef3c7;
+      --fork-ink-light: #78350f;
+
+      --ok-bg-light: #dcfce7;
+      --ok-ink-light: #14532d;
+      --ok-border-light: #15803d;
+
+      --err-bg-light: #fee2e2;
+      --err-ink-light: #7f1d1d;
+      --err-border-light: #b91c1c;
+
+      --warn-bg-light: #ffedd5;
+      --warn-ink-light: #7c2d12;
+      --warn-border-light: #c2410c;
+
+      --bg-dark: #111110;
+      --surface-dark: #191917;
+      --surface-inset-dark: #232320;
+      --ink-dark: #f2f0ea;
+      --ink-muted-dark: #b3b0a6;
+      --border-dark: #35342f;
+      --border-strong-dark: #7a776d;
+      --accent-dark: #f2f0ea;
+      --accent-ink-dark: #111110;
+      --focus-dark: #f59e0b;
+
+      --fork-line-dark: #f59e0b;
+      --fork-bg-dark: #3a260a;
+      --fork-ink-dark: #fde68a;
+
+      --ok-bg-dark: #122b1c;
+      --ok-ink-dark: #86efac;
+      --ok-border-dark: #22c55e;
+
+      --err-bg-dark: #361313;
+      --err-ink-dark: #fca5a5;
+      --err-border-dark: #ef4444;
+
+      --warn-bg-dark: #351d0d;
+      --warn-ink-dark: #fdba74;
+      --warn-border-dark: #f97316;
+
+      /* Resolved tokens (light defaults) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-inset: var(--surface-inset-light);
+      --ink: var(--ink-light);
+      --ink-muted: var(--ink-muted-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --focus-ring: var(--focus-light);
+      --fork-line: var(--fork-line-light);
+      --fork-bg: var(--fork-bg-light);
+      --fork-ink: var(--fork-ink-light);
+      --ok-bg: var(--ok-bg-light);
+      --ok-ink: var(--ok-ink-light);
+      --ok-border: var(--ok-border-light);
+      --err-bg: var(--err-bg-light);
+      --err-ink: var(--err-ink-light);
+      --err-border: var(--err-border-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-ink: var(--warn-ink-light);
+      --warn-border: var(--warn-border-light);
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+      --radius: 4px;
+      --radius-sm: 2px;
+
+      accent-color: var(--focus-ring);
+      scrollbar-color: var(--border-strong) var(--bg);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-inset: var(--surface-inset-dark);
+        --ink: var(--ink-dark);
+        --ink-muted: var(--ink-muted-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --focus-ring: var(--focus-dark);
+        --fork-line: var(--fork-line-dark);
+        --fork-bg: var(--fork-bg-dark);
+        --fork-ink: var(--fork-ink-dark);
+        --ok-bg: var(--ok-bg-dark);
+        --ok-ink: var(--ok-ink-dark);
+        --ok-border: var(--ok-border-dark);
+        --err-bg: var(--err-bg-dark);
+        --err-ink: var(--err-ink-dark);
+        --err-border: var(--err-border-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-ink: var(--warn-ink-dark);
+        --warn-border: var(--warn-border-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --focus-ring: light-dark(var(--focus-light), var(--focus-dark));
+        --fork-line: light-dark(var(--fork-line-light), var(--fork-line-dark));
+        --fork-bg: light-dark(var(--fork-bg-light), var(--fork-bg-dark));
+        --fork-ink: light-dark(var(--fork-ink-light), var(--fork-ink-dark));
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --ok-ink: light-dark(var(--ok-ink-light), var(--ok-ink-dark));
+        --ok-border: light-dark(var(--ok-border-light), var(--ok-border-dark));
+        --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+        --err-ink: light-dark(var(--err-ink-light), var(--err-ink-dark));
+        --err-border: light-dark(var(--err-border-light), var(--err-border-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-ink: light-dark(var(--warn-ink-light), var(--warn-ink-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 1000;
+      padding: 8px 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      text-decoration: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+    }
+
+    :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .mono, code, pre, .num {
+      font-family: var(--font-mono);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      color: var(--ink);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .topbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Badges & Chips */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-border);
+    }
+
+    .pill-err {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: var(--err-border);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .pill-fork {
+      background: var(--fork-bg);
+      color: var(--fork-ink);
+      border-color: var(--fork-line);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: none;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1.2;
+      min-block-size: 32px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-inset);
+    }
+
+    button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      opacity: 0.88;
+      background: var(--accent);
+    }
+
+    button.compact {
+      min-block-size: 28px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    button[aria-pressed="true"] {
+      background: var(--fork-bg);
+      color: var(--fork-ink);
+      border-color: var(--fork-line);
+    }
+
+    @media (pointer: coarse) {
+      button, input, select {
+        min-block-size: 40px;
+      }
+    }
+
+    /* Layout Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 16px;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+      }
+    }
+
+    main, aside {
+      min-width: 0;
+    }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+
+    .panel + .panel {
+      margin-top: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .panel-body {
+      padding: 14px;
+      min-width: 0;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .transcript {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 340px;
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    .turn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .turn-user {
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .turn-assistant {
+      border-left: 3px solid var(--ink);
+    }
+
+    .turn-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface-inset);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .turn-role {
+      font-family: var(--font-mono);
+      font-weight: 650;
+      font-size: 12px;
+    }
+
+    .turn-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .turn-body {
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .turn-text {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: var(--font-sans);
+    }
+
+    .turn-code {
+      margin: 10px 0;
+      padding: 12px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Sparkline + Token Entropy Overlay */
+    .entropy-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .sparkline-svg {
+      display: block;
+      width: 100%;
+      height: 44px;
+      overflow: visible;
+    }
+
+    .token-stream {
+      padding: 12px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .tok {
+      display: inline;
+      padding: 1px 0;
+    }
+
+    .tok-fork {
+      display: inline;
+      font-family: var(--font-mono);
+      font-size: inherit;
+      font-weight: 600;
+      line-height: inherit;
+      min-block-size: auto;
+      padding: 1px 3px;
+      margin: 0 1px;
+      background: var(--fork-bg);
+      color: var(--fork-ink);
+      border: 0;
+      border-bottom: 2px solid var(--fork-line);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .tok-fork:hover, .tok-fork:focus-visible {
+      background: var(--fork-bg);
+    }
+
+    .tok-inspector {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .turn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Composer Form */
+    .composer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    textarea, input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .composer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .param-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .param-field {
+      width: 92px;
+    }
+
+    .param-field input {
+      padding: 5px 8px;
+      min-block-size: 32px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-block-size: 32px;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .hint-text {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Hardware Telemetry Meters */
+    .gpu-name {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .meter-block {
+      margin-bottom: 12px;
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .meter-label {
+      color: var(--ink-muted);
+    }
+
+    progress.vram-bar {
+      display: block;
+      width: 100%;
+      height: 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-inset);
+      overflow: hidden;
+    }
+
+    .telemetry-kv {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 12px;
+      margin: 0;
+      font-size: 12px;
+    }
+
+    .telemetry-kv dt {
+      color: var(--ink-muted);
+    }
+
+    .telemetry-kv dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    /* Verifier Panel */
+    .verifier-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .verifier-result {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .diag-pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      max-height: 240px;
+      overflow: auto;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Native Modal Dialog — Modern Web Guidance Compliant */
+    dialog {
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      width: min(980px, calc(100vw - 24px));
+      max-height: min(84vh, 760px);
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(17, 17, 16, 0.62);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dialog-head h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .dialog-body {
+      padding: 14px 16px;
+      overflow: auto;
+      flex: 1 1 auto;
+    }
+
+    .dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-inset);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.trace-table caption {
+      text-align: left;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    table.trace-table th,
+    table.trace-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.trace-table th {
+      background: var(--surface-inset);
+      font-weight: 650;
+      color: var(--ink-muted);
+    }
+
+    .error-banner {
+      padding: 10px 12px;
+      border: 1px solid var(--err-border);
+      border-radius: var(--radius-sm);
+      background: var(--err-bg);
+      color: var(--err-ink);
+      font-size: 12.5px;
+    }
+
+    @media (forced-colors: active) {
+      .tok-fork {
+        border: 1px solid Highlight;
+        border-bottom: 2px solid Highlight;
+      }
+      .pill {
+        border: 1px solid CanvasText;
+      }
+      progress.vram-bar {
+        border: 1px solid CanvasText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link visually-hidden">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="7" y="3.5" width="10" height="3.5" rx="0.75" fill="currentColor" />
+        <rect x="4.5" y="9.5" width="15" height="4.5" rx="0.75" fill="currentColor" />
+        <rect x="2" y="16.5" width="20" height="4.5" rx="0.75" fill="currentColor" />
+      </svg>
+      <h1>Cairn Slate</h1>
+      <span id="hdr-model" class="pill">—</span>
+    </div>
+    <div class="topbar-meta">
+      <span id="hdr-gpu-badge" class="pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Checking GPU</span>
+      </span>
+      <button type="button" id="open-traces-btn">Trace Inspector</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main id="main-workspace" class="workspace" tabindex="-1">
+      <section class="panel" aria-label="Generation Stream">
+        <div class="panel-head">
+          <h2>Workbench Stream</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="stream-status" class="hint-text mono">Ready</span>
+            <button type="button" class="compact" id="clear-chat-btn">Clear</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="chat-error" class="error-banner" hidden role="alert"></div>
+          <div id="transcript" class="transcript">
+            <div class="empty-state" id="empty-state">
+              <h2>Local Rust Synthesis &amp; Entropy Workbench</h2>
+              <p>
+                Submit a Rust prompt below to inspect exact per-token Shannon entropy
+                (<span class="mono">H_t = -&Sigma; p_i ln p_i</span>), isolate high-entropy
+                reasoning forks (<span class="mono">H_t &ge; max(p80, 0.35)</span>), verify
+                borrow-checker safety with <span class="mono">clippy-driver</span>, and trigger
+                1-turn compiler-guided Auto-Repair.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Prompt Composer">
+        <div class="panel-body">
+          <form id="chat-form" class="composer-form">
+            <div>
+              <label for="prompt-input" class="field-label">Rust Synthesis Prompt</label>
+              <textarea
+                id="prompt-input"
+                name="prompt"
+                rows="3"
+                required
+                aria-describedby="composer-hint"
+                placeholder="Write a safe Rust 2021 function that merges two sorted slices without unsafe..."
+              ></textarea>
+              <p id="composer-hint" class="hint-text">
+                Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for a newline.
+              </p>
+            </div>
+
+            <div class="composer-controls">
+              <div class="param-group">
+                <div class="param-field">
+                  <label for="param-temp" class="field-label">Temp</label>
+                  <input id="param-temp" type="number" step="0.05" min="0" max="2" value="0.2">
+                </div>
+                <div class="param-field">
+                  <label for="param-max-tokens" class="field-label">Max Tokens</label>
+                  <input id="param-max-tokens" type="number" step="64" min="32" max="4096" value="1024">
+                </div>
+                <div class="param-field">
+                  <label for="param-seed" class="field-label">Seed</label>
+                  <input id="param-seed" type="number" step="1" min="0" value="42">
+                </div>
+                <label class="checkbox-label" for="param-auto-verify">
+                  <input id="param-auto-verify" type="checkbox" checked>
+                  <span>Auto-verify Rust</span>
+                </label>
+              </div>
+              <button type="submit" class="primary" id="send-btn">Generate</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <aside aria-label="Hardware and Compiler Telemetry">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Hardware Telemetry</h2>
+          <button type="button" class="compact" id="refresh-status-btn">Refresh</button>
+        </div>
+        <div class="panel-body">
+          <p id="gpu-name" class="gpu-name">—</p>
+
+          <div class="meter-block">
+            <div class="meter-row">
+              <span class="meter-label">Dedicated VRAM</span>
+              <span id="vram-readout" class="num">— / — MiB</span>
+            </div>
+            <progress id="vram-progress" class="vram-bar" max="4096" value="0" aria-label="Dedicated VRAM usage"></progress>
+          </div>
+
+          <div class="meter-block">
+            <div class="meter-row">
+              <span class="meter-label">Windows Shared GPU Delta</span>
+              <span id="shared-readout" class="num">— MiB (&lt; 128 MiB limit)</span>
+            </div>
+            <progress id="shared-progress" class="vram-bar" max="256" value="0" aria-label="Windows Shared GPU spillover"></progress>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="meter-label">Residency Verdict</span>
+            <span id="gpu-verdict" class="pill">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Rust Compiler Verifier</h2>
+          <span id="verifier-elapsed" class="hint-text num">—</span>
+        </div>
+        <div class="panel-body">
+          <label for="verifier-code" class="field-label">Rust 2021 Source (clippy-driver / rustc)</label>
+          <textarea
+            id="verifier-code"
+            rows="9"
+            spellcheck="false"
+            placeholder="Generated Rust code loads here automatically, or paste Rust code directly..."
+          ></textarea>
+
+          <div class="verifier-actions">
+            <button type="button" class="primary" id="verify-btn">Verify (rustc + clippy)</button>
+            <button type="button" id="repair-btn">Auto-Repair</button>
+            <button type="button" class="compact" id="clear-code-btn">Clear</button>
+          </div>
+
+          <div id="verifier-result" class="verifier-result" hidden>
+            <div id="verifier-badges" class="badge-row"></div>
+            <div id="verifier-codes" class="badge-row"></div>
+            <pre id="verifier-diagnostics" class="diag-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Runtime</h2>
+        </div>
+        <div class="panel-body">
+          <dl class="telemetry-kv">
+            <dt>Model</dt><dd id="rt-model">—</dd>
+            <dt>Quantization</dt><dd id="rt-quant">—</dd>
+            <dt>Context / KV</dt><dd id="rt-ctx">—</dd>
+            <dt>N-gram Spec</dt><dd id="rt-ngram">—</dd>
+            <dt>rustc</dt><dd id="rt-rustc">—</dd>
+            <dt>clippy-driver</dt><dd id="rt-clippy">—</dd>
+          </dl>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <dialog id="trace-dialog" aria-labelledby="trace-dialog-title" closedby="any">
+    <div class="dialog-head">
+      <h1 id="trace-dialog-title">cairn.trace.v1 Inspector</h1>
+      <form method="dialog">
+        <button type="submit" value="close" autofocus>Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div class="table-wrap">
+        <table class="trace-table">
+          <caption id="trace-caption">Recent JSONL telemetry records</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Tokens</th>
+              <th scope="col">Decode TPS</th>
+              <th scope="col">Mean H</th>
+              <th scope="col">Forks</th>
+              <th scope="col">VRAM (MiB)</th>
+              <th scope="col">Shared (MiB)</th>
+              <th scope="col">GPU</th>
+              <th scope="col">Verify</th>
+            </tr>
+          </thead>
+          <tbody id="trace-tbody">
+            <tr><td colspan="9">No traces recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span id="trace-path-label" class="hint-text mono">—</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="compact" id="refresh-traces-btn">Refresh</button>
+        <button type="button" class="compact" id="copy-traces-btn">Copy JSONL</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="sr-status" class="visually-hidden" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Progressive enhancement light-dismiss fallback when <dialog closedby="any"> is unsupported
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dialog)) dialog.close();
+          });
+        }
+      }
+
+      const state = {
+        messages: [],
+        lastPrompt: '',
+        lastRepairFeedback: '',
+        traces: [],
+        busy: false,
+      };
+
+      const el = {
+        hdrModel: document.getElementById('hdr-model'),
+        hdrGpuBadge: document.getElementById('hdr-gpu-badge'),
+        gpuName: document.getElementById('gpu-name'),
+        vramReadout: document.getElementById('vram-readout'),
+        vramProgress: document.getElementById('vram-progress'),
+        sharedReadout: document.getElementById('shared-readout'),
+        sharedProgress: document.getElementById('shared-progress'),
+        gpuVerdict: document.getElementById('gpu-verdict'),
+        rtModel: document.getElementById('rt-model'),
+        rtQuant: document.getElementById('rt-quant'),
+        rtCtx: document.getElementById('rt-ctx'),
+        rtNgram: document.getElementById('rt-ngram'),
+        rtRustc: document.getElementById('rt-rustc'),
+        rtClippy: document.getElementById('rt-clippy'),
+        transcript: document.getElementById('transcript'),
+        emptyState: document.getElementById('empty-state'),
+        chatError: document.getElementById('chat-error'),
+        streamStatus: document.getElementById('stream-status'),
+        chatForm: document.getElementById('chat-form'),
+        promptInput: document.getElementById('prompt-input'),
+        paramTemp: document.getElementById('param-temp'),
+        paramMaxTokens: document.getElementById('param-max-tokens'),
+        paramSeed: document.getElementById('param-seed'),
+        paramAutoVerify: document.getElementById('param-auto-verify'),
+        sendBtn: document.getElementById('send-btn'),
+        clearChatBtn: document.getElementById('clear-chat-btn'),
+        refreshStatusBtn: document.getElementById('refresh-status-btn'),
+        verifierCode: document.getElementById('verifier-code'),
+        verifyBtn: document.getElementById('verify-btn'),
+        repairBtn: document.getElementById('repair-btn'),
+        clearCodeBtn: document.getElementById('clear-code-btn'),
+        verifierElapsed: document.getElementById('verifier-elapsed'),
+        verifierResult: document.getElementById('verifier-result'),
+        verifierBadges: document.getElementById('verifier-badges'),
+        verifierCodes: document.getElementById('verifier-codes'),
+        verifierDiagnostics: document.getElementById('verifier-diagnostics'),
+        openTracesBtn: document.getElementById('open-traces-btn'),
+        traceDialog: document.getElementById('trace-dialog'),
+        traceTbody: document.getElementById('trace-tbody'),
+        traceCaption: document.getElementById('trace-caption'),
+        tracePathLabel: document.getElementById('trace-path-label'),
+        refreshTracesBtn: document.getElementById('refresh-traces-btn'),
+        copyTracesBtn: document.getElementById('copy-traces-btn'),
+        srStatus: document.getElementById('sr-status'),
+      };
+
+      function announce(text) {
+        el.srStatus.textContent = '';
+        requestAnimationFrame(() => { el.srStatus.textContent = text; });
+      }
+
+      function showChatError(msg) {
+        if (!msg) {
+          el.chatError.hidden = true;
+          el.chatError.textContent = '';
+        } else {
+          el.chatError.hidden = false;
+          el.chatError.textContent = msg;
+        }
+      }
+
+      function setBusy(flag, label) {
+        state.busy = flag;
+        el.sendBtn.disabled = flag;
+        el.verifyBtn.disabled = flag;
+        el.repairBtn.disabled = flag;
+        el.streamStatus.textContent = label || (flag ? 'Working...' : 'Ready');
+      }
+
+      function applyGpuTelemetry(gpu) {
+        if (!gpu) return;
+        el.gpuName.textContent = gpu.gpu_name || 'Unknown GPU';
+        const used = Number(gpu.dedicated_vram_mib || 0);
+        const total = Number(gpu.total_vram_mib || 0);
+        const shared = Number(gpu.shared_gpu_mib || 0);
+        const delta = Number(gpu.shared_delta_mib || 0);
+
+        el.vramReadout.textContent = total > 0
+          ? `${used.toFixed(0)} / ${total.toFixed(0)} MiB`
+          : 'Unavailable';
+        el.vramProgress.max = total > 0 ? total : 4096;
+        el.vramProgress.value = Math.min(used, el.vramProgress.max);
+
+        el.sharedReadout.textContent = `${shared.toFixed(1)} MiB (delta +${delta.toFixed(1)} MiB)`;
+        el.sharedProgress.max = 256;
+        el.sharedProgress.value = Math.min(delta, 256);
+
+        let verdictClass = 'pill';
+        let verdictText = 'NO CUDA';
+        if (gpu.available) {
+          if (gpu.true_full_gpu) {
+            verdictClass = 'pill pill-ok';
+            verdictText = 'TRUE FULL-GPU';
+          } else {
+            verdictClass = 'pill pill-warn';
+            verdictText = 'SHARED SPILLOVER';
+          }
+        }
+
+        el.gpuVerdict.className = verdictClass;
+        el.gpuVerdict.textContent = verdictText;
+
+        el.hdrGpuBadge.className = verdictClass;
+        el.hdrGpuBadge.innerHTML = '';
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.textContent = gpu.available
+          ? `${verdictText} · ${used.toFixed(0)}/${total.toFixed(0)} MiB`
+          : 'NO CUDA GPU';
+        el.hdrGpuBadge.append(dot, txt);
+      }
+
+      async function refreshStatus() {
+        try {
+          const resp = await fetch('/api/status', { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+
+          el.hdrModel.textContent = data.model || '—';
+          el.rtModel.textContent = data.model || '—';
+          el.rtQuant.textContent = data.quantization || '—';
+          el.rtCtx.textContent = `${data.ctx_size || '—'} / ${data.kv_type || '—'}`;
+          el.rtNgram.textContent = data.ngram_enabled ? 'ngram-simple (4/16)' : 'disabled';
+          el.rtRustc.textContent = (data.toolchain && data.toolchain.rustc) || 'not found';
+          el.rtClippy.textContent = (data.toolchain && data.toolchain.clippy_driver) || 'not found';
+          el.tracePathLabel.textContent = data.trace_path || 'traces.jsonl';
+
+          applyGpuTelemetry(data.gpu);
+        } catch (err) {
+          showChatError(`Failed to fetch status: ${err.message}`);
+        }
+      }
+
+      function extractRustBlock(text) {
+        const re = /```(?:rust|rs)(?:[^\n]*)\n([\s\S]*?)```/gi;
+        let best = null;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const code = m[1].trim();
+          if (!code) continue;
+          if (!best || (code.includes('fn ') && !best.includes('fn ')) || code.length > best.length) {
+            best = code;
+          }
+        }
+        return best;
+      }
+
+      function buildSparklineSvg(entropy) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'sparkline-svg');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('viewBox', '0 0 360 44');
+        svg.setAttribute('preserveAspectRatio', 'none');
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `Token Shannon entropy sparkline: mean ${entropy.mean_entropy.toFixed(3)} nats, p80 ${entropy.p80_entropy.toFixed(3)} nats, max ${entropy.max_entropy.toFixed(3)} nats, ${entropy.fork_count} reasoning forks.`;
+        svg.appendChild(title);
+
+        const tokens = entropy.tokens || [];
+        if (tokens.length === 0) return svg;
+
+        const maxY = Math.max(entropy.max_entropy || 0.5, entropy.fork_threshold || 0.35, 0.5);
+        const w = 360;
+        const h = 38;
+        const padTop = 3;
+        const stepX = tokens.length > 1 ? w / (tokens.length - 1) : w;
+
+        // Threshold dashed line
+        const threshY = padTop + h - (Math.min(entropy.fork_threshold, maxY) / maxY) * h;
+        const threshLine = document.createElementNS(ns, 'line');
+        threshLine.setAttribute('x1', '0');
+        threshLine.setAttribute('x2', String(w));
+        threshLine.setAttribute('y1', threshY.toFixed(1));
+        threshLine.setAttribute('y2', threshY.toFixed(1));
+        threshLine.setAttribute('stroke', 'var(--fork-line)');
+        threshLine.setAttribute('stroke-width', '1');
+        threshLine.setAttribute('stroke-dasharray', '3 3');
+        threshLine.setAttribute('opacity', '0.75');
+        svg.appendChild(threshLine);
+
+        const pts = tokens.map((t, idx) => {
+          const x = tokens.length > 1 ? idx * stepX : w / 2;
+          const y = padTop + h - (Math.min(t.entropy_nats, maxY) / maxY) * h;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+
+        const polyline = document.createElementNS(ns, 'polyline');
+        polyline.setAttribute('fill', 'none');
+        polyline.setAttribute('stroke', 'var(--ink)');
+        polyline.setAttribute('stroke-width', '1.4');
+        polyline.setAttribute('points', pts.join(' '));
+        svg.appendChild(polyline);
+
+        tokens.forEach((t, idx) => {
+          if (!t.is_fork) return;
+          const x = tokens.length > 1 ? idx * stepX : w / 2;
+          const y = padTop + h - (Math.min(t.entropy_nats, maxY) / maxY) * h;
+          const dot = document.createElementNS(ns, 'circle');
+          dot.setAttribute('cx', x.toFixed(1));
+          dot.setAttribute('cy', y.toFixed(1));
+          dot.setAttribute('r', '2.4');
+          dot.setAttribute('fill', 'var(--fork-line)');
+          svg.appendChild(dot);
+        });
+
+        return svg;
+      }
+
+      function renderFormattedContent(container, text) {
+        const parts = text.split(/(```[\s\S]*?```)/g);
+        for (const part of parts) {
+          if (!part) continue;
+          if (part.startsWith('```') && part.endsWith('```')) {
+            const inner = part.slice(3, -3);
+            const firstNl = inner.indexOf('\n');
+            const codeText = firstNl >= 0 ? inner.slice(firstNl + 1) : inner;
+            const pre = document.createElement('pre');
+            pre.className = 'turn-code';
+            const code = document.createElement('code');
+            code.textContent = codeText.trimEnd();
+            pre.appendChild(code);
+            container.appendChild(pre);
+          } else {
+            const trimmed = part.trim();
+            if (!trimmed) continue;
+            const p = document.createElement('p');
+            p.className = 'turn-text';
+            p.textContent = trimmed;
+            container.appendChild(p);
+          }
+        }
+      }
+
+      function appendUserTurn(prompt) {
+        if (el.emptyState) el.emptyState.hidden = true;
+        const article = document.createElement('article');
+        article.className = 'turn turn-user';
+
+        const head = document.createElement('div');
+        head.className = 'turn-head';
+        const role = document.createElement('span');
+        role.className = 'turn-role';
+        role.textContent = 'USER';
+        head.appendChild(role);
+
+        const body = document.createElement('div');
+        body.className = 'turn-body';
+        const p = document.createElement('p');
+        p.className = 'turn-text';
+        p.textContent = prompt;
+        body.appendChild(p);
+
+        article.append(head, body);
+        el.transcript.appendChild(article);
+      }
+
+      function appendAssistantTurn(label, data) {
+        if (el.emptyState) el.emptyState.hidden = true;
+        const article = document.createElement('article');
+        article.className = 'turn turn-assistant';
+
+        const entropy = data.entropy || { tokens: [], mean_entropy: 0, p80_entropy: 0, max_entropy: 0, fork_threshold: 0.35, fork_count: 0 };
+        const timings = data.timings || {};
+
+        const head = document.createElement('div');
+        head.className = 'turn-head';
+
+        const role = document.createElement('span');
+        role.className = 'turn-role';
+        role.textContent = label;
+
+        const metrics = document.createElement('div');
+        metrics.className = 'turn-metrics num';
+        metrics.textContent = `${timings.predicted_n || 0} tok · ${(timings.predicted_per_second || 0).toFixed(1)} tok/s · mean H=${(entropy.mean_entropy || 0).toFixed(3)} · p80=${(entropy.p80_entropy || 0).toFixed(3)} · forks=${entropy.fork_count || 0}`;
+
+        const overlayBtn = document.createElement('button');
+        overlayBtn.type = 'button';
+        overlayBtn.className = 'compact';
+        overlayBtn.textContent = 'Entropy Overlay';
+        const hasTokens = Array.isArray(entropy.tokens) && entropy.tokens.length > 0;
+        overlayBtn.disabled = !hasTokens;
+        overlayBtn.setAttribute('aria-pressed', 'false');
+
+        head.append(role, metrics, overlayBtn);
+
+        const body = document.createElement('div');
+        body.className = 'turn-body';
+
+        if (hasTokens) {
+          const bar = document.createElement('div');
+          bar.className = 'entropy-bar';
+          bar.appendChild(buildSparklineSvg(entropy));
+          const legend = document.createElement('span');
+          legend.className = 'pill pill-fork num';
+          legend.textContent = `Fork >= ${entropy.fork_threshold.toFixed(2)} nats`;
+          bar.appendChild(legend);
+          body.appendChild(bar);
+        }
+
+        const renderedView = document.createElement('div');
+        renderFormattedContent(renderedView, data.content || '');
+
+        const overlayWrap = document.createElement('div');
+        overlayWrap.hidden = true;
+
+        if (hasTokens) {
+          const stream = document.createElement('div');
+          stream.className = 'token-stream';
+
+          const inspector = document.createElement('div');
+          inspector.className = 'tok-inspector num';
+          inspector.textContent = 'Hover or focus a highlighted fork token to inspect exact Shannon entropy (nats) and probability.';
+
+          const showTokInfo = (t) => {
+            inspector.textContent = `Token ${JSON.stringify(t.token)}  |  H_t = ${t.entropy_nats.toFixed(4)} nats  |  p = ${(t.prob * 100).toFixed(2)}%  |  ${t.is_fork ? 'HIGH-ENTROPY FORK' : 'low-entropy continuation'}`;
+          };
+
+          for (const t of entropy.tokens) {
+            if (t.is_fork) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'tok-fork';
+              btn.textContent = t.token;
+              btn.title = `H_t = ${t.entropy_nats.toFixed(4)} nats (p = ${(t.prob * 100).toFixed(1)}%)`;
+              btn.addEventListener('mouseenter', () => showTokInfo(t));
+              btn.addEventListener('focus', () => showTokInfo(t));
+              stream.appendChild(btn);
+            } else {
+              const span = document.createElement('span');
+              span.className = 'tok';
+              span.textContent = t.token;
+              span.addEventListener('mouseenter', () => showTokInfo(t));
+              stream.appendChild(span);
+            }
+          }
+
+          overlayWrap.append(stream, inspector);
+        }
+
+        overlayBtn.addEventListener('click', () => {
+          const active = overlayBtn.getAttribute('aria-pressed') === 'true';
+          overlayBtn.setAttribute('aria-pressed', String(!active));
+          renderedView.hidden = !active;
+          overlayWrap.hidden = active;
+        });
+
+        body.append(renderedView, overlayWrap);
+
+        const extracted = extractRustBlock(data.content || '');
+        if (extracted || data.verification) {
+          const actions = document.createElement('div');
+          actions.className = 'turn-actions';
+
+          if (data.verification) {
+            const v = data.verification;
+            const badge = document.createElement('span');
+            badge.className = v.passed ? 'pill pill-ok' : 'pill pill-err';
+            badge.textContent = v.unsafe_detected
+              ? 'UNSAFE BLOCKED'
+              : (v.compiled ? (v.clippy_clean ? 'COMPILE + CLIPPY PASS' : `COMPILED (${v.warning_count} warn)`) : `COMPILE FAIL (${v.error_count} err)`);
+            actions.appendChild(badge);
+          }
+
+          if (extracted) {
+            const verifyTurnBtn = document.createElement('button');
+            verifyTurnBtn.type = 'button';
+            verifyTurnBtn.className = 'compact';
+            verifyTurnBtn.textContent = 'Verify (rustc + clippy)';
+            verifyTurnBtn.addEventListener('click', () => {
+              el.verifierCode.value = extracted;
+              runVerify(extracted);
+            });
+
+            const repairTurnBtn = document.createElement('button');
+            repairTurnBtn.type = 'button';
+            repairTurnBtn.className = 'compact';
+            repairTurnBtn.textContent = 'Auto-Repair';
+            repairTurnBtn.addEventListener('click', () => {
+              el.verifierCode.value = extracted;
+              runRepair(extracted);
+            });
+
+            actions.append(verifyTurnBtn, repairTurnBtn);
+          }
+
+          body.appendChild(actions);
+        }
+
+        article.append(head, body);
+        el.transcript.appendChild(article);
+        article.scrollIntoView({ behavior: 'auto', block: 'end' });
+      }
+
+      function renderVerificationResult(v) {
+        el.verifierResult.hidden = false;
+        el.verifierElapsed.textContent = `${v.elapsed_ms} ms (${v.compiler_used})`;
+        state.lastRepairFeedback = v.repair_feedback || '';
+
+        el.verifierBadges.innerHTML = '';
+        el.verifierCodes.innerHTML = '';
+
+        const statusPill = document.createElement('span');
+        if (v.unsafe_detected) {
+          statusPill.className = 'pill pill-err';
+          statusPill.textContent = 'UNSAFE BLOCKED';
+        } else if (v.compiled) {
+          statusPill.className = 'pill pill-ok';
+          statusPill.textContent = 'COMPILE PASS';
+        } else {
+          statusPill.className = 'pill pill-err';
+          statusPill.textContent = `COMPILE FAIL (${v.error_count})`;
+        }
+        el.verifierBadges.appendChild(statusPill);
+
+        const clippyPill = document.createElement('span');
+        clippyPill.className = v.clippy_clean ? 'pill pill-ok' : 'pill pill-warn';
+        clippyPill.textContent = v.clippy_clean
+          ? 'CLIPPY CLEAN'
+          : `${v.warning_count} WARNING${v.warning_count === 1 ? '' : 'S'}`;
+        el.verifierBadges.appendChild(clippyPill);
+
+        for (const code of (v.borrow_checker_codes || [])) {
+          const b = document.createElement('span');
+          b.className = 'pill pill-err';
+          b.textContent = `BORROW ${code}`;
+          el.verifierCodes.appendChild(b);
+        }
+        for (const code of (v.type_trait_codes || [])) {
+          const b = document.createElement('span');
+          b.className = 'pill pill-warn';
+          b.textContent = `TYPE ${code}`;
+          el.verifierCodes.appendChild(b);
+        }
+        for (const code of (v.clippy_codes || [])) {
+          const b = document.createElement('span');
+          b.className = 'pill';
+          b.textContent = code;
+          el.verifierCodes.appendChild(b);
+        }
+
+        if (v.repair_feedback && v.repair_feedback.trim()) {
+          el.verifierDiagnostics.textContent = v.repair_feedback;
+        } else {
+          el.verifierDiagnostics.textContent = `Zero errors, zero warnings, zero unsafe blocks (${v.compiler_used} --edition=2021).`;
+        }
+      }
+
+      async function runVerify(codeOverride) {
+        const code = (codeOverride !== undefined ? codeOverride : el.verifierCode.value).trim();
+        if (!code) {
+          showChatError('Paste or generate Rust code before running verification.');
+          return null;
+        }
+        showChatError('');
+        setBusy(true, 'Verifying with clippy-driver...');
+        try {
+          const resp = await fetch('/api/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+          renderVerificationResult(data);
+          announce(data.passed ? 'Rust verification passed.' : 'Rust verification reported errors.');
+          return data;
+        } catch (err) {
+          showChatError(`Verification failed: ${err.message}`);
+          return null;
+        } finally {
+          setBusy(false, 'Ready');
+        }
+      }
+
+      async function runRepair(codeOverride) {
+        const code = (codeOverride !== undefined ? codeOverride : el.verifierCode.value).trim();
+        if (!code) {
+          showChatError('Paste or generate Rust code before running Auto-Repair.');
+          return;
+        }
+        showChatError('');
+        setBusy(true, 'Running 1-turn compiler Auto-Repair...');
+        try {
+          const resp = await fetch('/api/repair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code,
+              original_prompt: state.lastPrompt,
+              seed: Number(el.paramSeed.value) || 42,
+              max_tokens: Number(el.paramMaxTokens.value) || 1536,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+          if (data.repaired_code) {
+            el.verifierCode.value = data.repaired_code;
+          }
+          if (data.verification) {
+            renderVerificationResult(data.verification);
+          }
+          if (data.gpu) {
+            applyGpuTelemetry(data.gpu);
+          }
+          appendAssistantTurn('AUTO-REPAIR', data);
+          announce(data.verification && data.verification.passed
+            ? 'Auto-Repair compiled and passed verification.'
+            : 'Auto-Repair completed with remaining diagnostics.');
+        } catch (err) {
+          showChatError(`Auto-Repair failed: ${err.message}`);
+        } finally {
+          setBusy(false, 'Ready');
+        }
+      }
+
+      async function handleChatSubmit(event) {
+        event.preventDefault();
+        if (state.busy) return;
+        const prompt = el.promptInput.value.trim();
+        if (!prompt) return;
+
+        showChatError('');
+        state.lastPrompt = prompt;
+        state.messages.push({ role: 'user', content: prompt });
+        appendUserTurn(prompt);
+        el.promptInput.value = '';
+
+        setBusy(true, 'Generating with llama-server...');
+        try {
+          const resp = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              messages: state.messages,
+              temperature: Number(el.paramTemp.value) || 0.2,
+              max_tokens: Number(el.paramMaxTokens.value) || 1024,
+              seed: Number(el.paramSeed.value) || 42,
+              auto_verify: el.paramAutoVerify.checked,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+          state.messages.push({ role: 'assistant', content: data.content || '' });
+          appendAssistantTurn('ASSISTANT', data);
+
+          const extracted = extractRustBlock(data.content || '');
+          if (extracted) {
+            el.verifierCode.value = extracted;
+          }
+          if (data.verification) {
+            renderVerificationResult(data.verification);
+          }
+          if (data.gpu) {
+            applyGpuTelemetry(data.gpu);
+          }
+          announce('Generation complete.');
+        } catch (err) {
+          showChatError(`Generation failed: ${err.message}`);
+        } finally {
+          setBusy(false, 'Ready');
+        }
+      }
+
+      async function loadTraces() {
+        try {
+          const resp = await fetch('/api/traces?limit=50', { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          state.traces = data.records || [];
+          el.tracePathLabel.textContent = data.trace_path || 'traces.jsonl';
+          el.traceCaption.textContent = `${state.traces.length} recent cairn.trace.v1 records`;
+
+          el.traceTbody.innerHTML = '';
+          if (state.traces.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 9;
+            td.textContent = 'No traces recorded yet.';
+            tr.appendChild(td);
+            el.traceTbody.appendChild(tr);
+            return;
+          }
+
+          for (const rec of state.traces) {
+            const m = rec.metrics || {};
+            const tr = document.createElement('tr');
+            const verifyLabel = m.compiled === null || m.compiled === undefined
+              ? '—'
+              : (m.passed ? (m.clippy_clean ? 'PASS+CLEAN' : 'PASS') : 'FAIL');
+            const cells = [
+              rec.task_id || '—',
+              String(m.generated_tokens ?? 0),
+              Number(m.decode_tps || 0).toFixed(1),
+              Number(m.mean_entropy || 0).toFixed(3),
+              String(m.fork_count ?? 0),
+              Number(m.dedicated_vram_mib || 0).toFixed(0),
+              Number(m.shared_gpu_mib || 0).toFixed(1),
+              m.true_full_gpu ? 'FULL-GPU' : 'SPILL',
+              verifyLabel,
+            ];
+            for (const val of cells) {
+              const td = document.createElement('td');
+              td.className = 'mono';
+              td.textContent = val;
+              tr.appendChild(td);
+            }
+            el.traceTbody.appendChild(tr);
+          }
+        } catch (err) {
+          el.traceCaption.textContent = `Error loading traces: ${err.message}`;
+        }
+      }
+
+      // IME-safe Enter-to-submit per Modern Web Guidance
+      el.promptInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          if (event.isComposing || event.keyCode === 229) {
+            return;
+          }
+          el.chatForm.requestSubmit();
+        }
+      });
+
+      el.chatForm.addEventListener('submit', handleChatSubmit);
+      el.verifyBtn.addEventListener('click', () => runVerify());
+      el.repairBtn.addEventListener('click', () => runRepair());
+      el.refreshStatusBtn.addEventListener('click', refreshStatus);
+      el.clearCodeBtn.addEventListener('click', () => {
+        el.verifierCode.value = '';
+        el.verifierResult.hidden = true;
+      });
+      el.clearChatBtn.addEventListener('click', () => {
+        state.messages = [];
+        el.transcript.innerHTML = '';
+        if (el.emptyState) {
+          el.emptyState.hidden = false;
+          el.transcript.appendChild(el.emptyState);
+        }
+        showChatError('');
+      });
+
+      el.openTracesBtn.addEventListener('click', async () => {
+        await loadTraces();
+        el.traceDialog.showModal();
+      });
+
+      el.traceDialog.addEventListener('close', () => {
+        el.traceDialog.returnValue = '';
+      });
+
+      el.refreshTracesBtn.addEventListener('click', loadTraces);
+      el.copyTracesBtn.addEventListener('click', async () => {
+        const jsonl = state.traces.map((r) => JSON.stringify(r)).join('\n');
+        try {
+          await navigator.clipboard.writeText(jsonl);
+          announce('Copied JSONL traces to clipboard.');
+        } catch {
+          announce('Clipboard access denied.');
+        }
+      });
+
+      refreshStatus();
+    })();
+  </script>
+</body>
+</html>
