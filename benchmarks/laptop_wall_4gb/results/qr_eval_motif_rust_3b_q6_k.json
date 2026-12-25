@@ -1,0 +1,56 @@
+{
+  "slug": "motif_rust_3b_q6_k",
+  "label": "Motif-Rust-3B v1 (Q6_K)",
+  "family": "Motif-Rust-3B v1",
+  "arch": "Dense GQA (2 KV)",
+  "quant": "Q6_K",
+  "gguf_file": "motif-rust-3b-Q6_K.gguf",
+  "gguf_gib": 2.364,
+  "profile_id": "8k_q8",
+  "context": 8192,
+  "kv_type": "q8_0",
+  "autofit": false,
+  "memory": {
+    "baseline_dedicated_mib": 794.0,
+    "peak_dedicated_mib": 3477.0,
+    "dedicated_delta_mib": 2683.0,
+    "baseline_shared_mib": 437.4,
+    "peak_shared_mib": 437.4,
+    "shared_delta_mib": 0.0,
+    "true_full_gpu": true,
+    "samples": 107
+  },
+  "fp16_ref": {
+    "me_pass_pct": 86.67,
+    "me_comp_pct": 100.0,
+    "sys_pass_pct": 9.52,
+    "sys_comp_pct": 57.14
+  },
+  "suites": {
+    "cairn_systems": {
+      "n": 21,
+      "compile_at_1_pct": 66.67,
+      "pass_at_1_pct": 14.29,
+      "clippy_clean_pct": 38.1,
+      "mean_tokens": 247.3,
+      "mean_decode_tps": 60.58
+    },
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 100.0,
+      "pass_at_1_pct": 90.0,
+      "clippy_clean_pct": 96.67,
+      "mean_tokens": 54.5,
+      "mean_decode_tps": 60.67,
+      "quantization_retention": {
+        "pass_fp16_pct": 86.67,
+        "pass_quant_pct": 90.0,
+        "qr_ratio": 1.0384,
+        "qr_pct": 103.84,
+        "delta_pp": 3.33
+      }
+    }
+  },
+  "source": "c:\\WorkSpace\\LLM\\cairn-org\\cairn-motif-rust\\runs\\local_rtx3050m\\qr_eval_q6_k.json",
+  "status": "ok_precomputed"
+}

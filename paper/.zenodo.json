@@ -1,0 +1,40 @@
+{
+  "title": "The 4 GB Laptop Wall: Silent WDDM Spillover, Multi-Architecture Quantization Cliffs, and Real Consumer Usability of <=4B Language Models",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-25",
+  "description": "Empirical consumer-hardware study across 9 GGUF operating points (1.193-3.284 GiB, 4 architectures: Qwen3.5-2B, MiniCPM5-2B, Motif-Rust-3B v1, Qwen3.5-4B, Gemma-4-E2B-it), 38 hardware matrix probes, and 51 blind rustc/clippy-driver Rust tasks on a physical Windows 10 RTX 3050 Laptop GPU (4096 MiB) using llama.cpp b13559 with dGPU-LUID-isolated WDDM Shared GPU telemetry. Documents silent WDDM spillover on Qwen3.5-4B Q6_K (Shared delta 172.6->433.6 MiB, 3.8x slower vs Q4_K_M; -fit on saves 1050 MiB VRAM and runs +16.8% faster), the multi-architecture 2B-3B Q4_K_M quantization cliff (-13.3 pp Qwen3.5-2B, -23.3 pp MiniCPM5-2B, -23.8 pp Systems Compile Motif-Rust-3B), and Gemma-4-E2B-it's PLE efficiency (2174-2275 MiB Peak VRAM, 80-85 tok/s, 86.7% MultiPL-E, 52.4% Systems Rust Pass@1).",
+  "creators": [
+    {
+      "name": "Cairn Artificial Intelligence",
+      "affiliation": "Independent Open Research Lab (cairnlab.cv)"
+    }
+  ],
+  "keywords": [
+    "local LLM",
+    "consumer GPU",
+    "4 GB VRAM",
+    "RTX 3050",
+    "WDDM spillover",
+    "quantization retention",
+    "GGUF",
+    "llama.cpp",
+    "Rust benchmark",
+    "per-layer embeddings"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Cairn-Artificial-intelligence/cairn-slate",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/CairnLab",
+      "relation": "isReferencedBy",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Technical Report CAIRN-TR-2026-07. All code, logs, cairn.trace.v1 JSONL traces, and figures are open source under Apache-2.0."
+}

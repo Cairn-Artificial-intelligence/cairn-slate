@@ -1,0 +1,62 @@
+{
+  "slug": "minicpm5_2b_q4_k_m",
+  "label": "MiniCPM5-2B (Q4_K_M)",
+  "family": "MiniCPM5-2B",
+  "arch": "Dense GQA (2 KV)",
+  "quant": "Q4_K_M",
+  "gguf_file": "MiniCPM5-2B-Q4_K_M.gguf",
+  "gguf_gib": 1.454,
+  "profile_id": "8k_q8",
+  "context": 8192,
+  "kv_type": "q8_0",
+  "autofit": false,
+  "elapsed_sec": 240.7,
+  "memory": {
+    "baseline_dedicated_mib": 646.0,
+    "peak_dedicated_mib": 2292.0,
+    "dedicated_delta_mib": 1646.0,
+    "baseline_shared_mib": 58.0,
+    "peak_shared_mib": 148.5,
+    "shared_delta_mib": 90.5,
+    "true_full_gpu": true,
+    "samples": 108
+  },
+  "fp16_ref": {
+    "me_pass_pct": 63.33,
+    "me_comp_pct": 66.67,
+    "sys_pass_pct": 9.52,
+    "sys_comp_pct": 19.05
+  },
+  "suites": {
+    "cairn_systems": {
+      "n": 21,
+      "compile_at_1_pct": 9.52,
+      "pass_at_1_pct": 4.76,
+      "clippy_clean_pct": 4.76,
+      "mean_tokens": 417.9,
+      "mean_decode_tps": 91.57,
+      "compile_retention": {
+        "pass_fp16_pct": 19.05,
+        "pass_quant_pct": 9.52,
+        "qr_pct": 49.97,
+        "delta_pp": -9.53
+      }
+    },
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 53.33,
+      "pass_at_1_pct": 40.0,
+      "clippy_clean_pct": 53.33,
+      "mean_tokens": 144.6,
+      "mean_decode_tps": 91.88,
+      "quantization_retention": {
+        "pass_fp16_pct": 63.33,
+        "pass_quant_pct": 40.0,
+        "qr_pct": 63.16,
+        "delta_pp": -23.33
+      }
+    }
+  },
+  "trace_file": "c:\\WorkSpace\\LLM\\cairn-org\\cairn-slate\\benchmarks\\laptop_wall_4gb\\results\\trace_minicpm5_2b_q4_k_m.jsonl",
+  "status": "ok"
+}

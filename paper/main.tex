@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.42em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{The 4\,GB Laptop Wall: Silent WDDM Spillover,\\Multi-Architecture Quantization Cliffs, and Real Consumer Usability\\of $\le$4B Language Models}}
+
+\author{
+  \textbf{Cairn Artificial Intelligence}\\
+  Independent Open Research Lab \quad $\cdot$ \quad \href{https://cairnlab.cv}{cairnlab.cv}\\
+  \small\texttt{CAIRN-TR-2026-07} \quad $\cdot$ \quad Code \& Traces: \href{https://github.com/Cairn-Artificial-intelligence/cairn-slate}{github.com/Cairn-Artificial-intelligence/cairn-slate}
+}
+
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Even late-2026 ``local LLM'' leaderboards predominantly evaluate compact models on server GPUs (H200, RTX PRO 6000) with 80--96\,GB of memory. On a mainstream Windows laptop carrying a \textbf{4\,GB discrete GPU (\texttt{NVIDIA GeForce RTX 3050 Laptop GPU}, 4{,}096\,MiB)}, real usability breaks in two unmeasured ways: (i) \textbf{silent Windows WDDM Shared GPU spillover}, where over-budget models do not crash with an OOM error but quietly page weights and KV states across PCIe into system RAM, and (ii) \textbf{multi-architecture 4-bit quantization cliffs}, where default \texttt{Q4\_K\_M} weights strip up to \textbf{$-23.3$\,pp} of compiler-verified Rust Pass@1 even when \texttt{Q6\_K} or \texttt{Q8\_0} fits entirely on-GPU. Across \textbf{9 GGUF operating points (1.193--3.284\,GiB)} spanning 4 distinct architectures (\texttt{Qwen3.5-2B}, \texttt{MiniCPM5-2B}, \textsc{Motif-Rust-3B v1}, \texttt{Qwen3.5-4B}, and \texttt{Gemma-4-E2B-it}), \textbf{38 hardware matrix probes}, and \textbf{51 blind \texttt{rustc}/\texttt{clippy-driver} coding tasks}, we map the exact megabyte wall under \texttt{llama.cpp b13559}. We show that: (1) \texttt{Qwen3.5-4B Q6\_K} (3.284\,GiB) triggers silent spillover rising monotonically with context (Shared $\Delta$: $172.6 \to 433.6$\,MiB) and collapses decode speed \textbf{$3.8\times$} ($48.7 \to 12.4$\,tok/s), whereas explicit \texttt{-fit on} cuts Peak Dedicated VRAM by \textbf{$-1{,}050$\,MiB} and runs \textbf{$+16.8\%$} faster than silent spillover; (2) upgrading 2B--3B models from \texttt{Q4\_K\_M} to \texttt{Q6\_K}/\texttt{Q8\_0} stays 100\% on-GPU while recovering \textbf{$+16.7$\,pp} (\texttt{Qwen3.5-2B}), \textbf{$+20.0$\,pp} (\texttt{MiniCPM5-2B}), and \textbf{$+23.8$\,pp} Systems Compile@1 (\textsc{Motif-Rust-3B v1}); and (3) \textbf{\texttt{Gemma-4-E2B-it Q4\_K\_M}} (2.893\,GiB file on disk) occupies only \textbf{2{,}174--2{,}275\,MiB} Peak Dedicated VRAM thanks to Per-Layer Embeddings (PLE), delivering \textbf{80.0--84.8\,tok/s}, \textbf{86.7\%} blind \textsc{MultiPL-E} Pass@1, and \textbf{52.4\% (11/21)} blind Systems Rust Pass@1 (\textbf{$3.67\times$} \textsc{Motif-Rust-3B Q6\_K}).
+\end{abstract}
+
+\section{Introduction}
+A compact open-weight model is only useful to ordinary developers if it runs predictably inside the memory envelope of common consumer hardware. Yet two measurement blind spots dominate local-AI benchmarking:
+\begin{enumerate}
+  \item \textbf{Unisolated GPU memory telemetry on Windows laptops:} On Optimus dual-GPU laptops, the integrated GPU typically holds $\sim$528\,MiB of Shared Usage. Naive polling of the maximum Shared counter across all adapters masks the discrete GPU's real spillover boundary. Conversely, checking only \texttt{nvidia-smi} hides WDDM system-RAM paging entirely because the driver caps reported Dedicated VRAM just below 4{,}096\,MiB without raising an error.
+  \item \textbf{One-size-fits-all \texttt{Q4\_K\_M} quantization:} While 4-bit weights preserve broad chat fluency at 7B--70B scale, strict compiler verification exposes far steeper precision sensitivity in 2B--3B models.
+\end{enumerate}
+
+This study (\texttt{CAIRN-TR-2026-07}) isolates the exact hardware and accuracy trade-offs across 9 GGUF operating points inside a single reproducible harness (\texttt{cairn-slate/benchmarks/laptop\_wall\_4gb/run\_laptop\_wall.py}).
+
+\section{Measurement Methodology}
+\paragraph{Hardware and Runtime.} Windows~10, \texttt{NVIDIA GeForce RTX 3050 Laptop GPU (4096\,MiB)}, \texttt{llama.cpp b13559} (\texttt{CUDA 13.5}, commit \texttt{6a72ead81}), \texttt{-fa on -np 1 -b 128 -ub 64 --jinja --reasoning off}. Every hardware probe polls \texttt{nvidia-smi} Dedicated VRAM and the \textbf{dGPU-LUID-isolated} Windows counter \texttt{\textbackslash GPU Adapter Memory(luid\_0x00000000\_0x00012719\_phys\_0)\textbackslash Shared Usage} every 0.5\,s (retrying transient zero baselines up to $3\times$). Normal CUDA driver staging consumes $\sim$80--127\,MiB of dGPU Shared Usage; we flag silent WDDM spillover whenever Shared $\Delta \ge 128$\,MiB.
+
+\paragraph{Phase A (38 Hardware Matrix Probes).} Every GGUF from 1.193\,GiB to 3.284\,GiB is tested under \texttt{-ngl 99 -fit off} across four context/KV profiles (\texttt{4k\_f16}, \texttt{4k\_q8}, \texttt{8k\_q8}, \texttt{16k\_q8}) using a fixed 192-token deterministic Rust prompt (\texttt{temp=0.0}, \texttt{seed=2027}). The two files exceeding 2.8\,GiB (\texttt{Gemma-4-E2B-it Q4\_K\_M} and \texttt{Qwen3.5-4B Q6\_K}) add a fifth \texttt{8k\_q8\_autofit} (\texttt{-fit on}) probe comparing explicit CPU layer offloading against silent WDDM spillover.
+
+\paragraph{Phase B (51-Task Compiler-Verified Rust \texttt{QR\_q}).} Each model is evaluated blind and deterministically (\texttt{temp=0.0}, \texttt{max\_tokens=1024}, \texttt{--reasoning off}) on \textsc{MultiPL-E humaneval-rs [0..29]} ($N=30$) \citep{benallal2022multiple} and \textsc{Cairn Rust Systems} ($N=21$, local \texttt{rustc 1.98.0} / \texttt{clippy 0.1.98}). Quantization Retention $\mathrm{QR}_q = \mathrm{Pass@1}_q / \mathrm{Pass@1}_{\mathrm{FP16}}$ compares against verified T4 FP16 non-thinking references from \texttt{CAIRN-TR-2026-03} \citep{cairn2026rust}. \textsc{Motif-Rust-3B v1} local 51-task rows are reused directly from its verified release run under the same GPU, runtime, and compiler.
+
+\section{Results}
+Figure~\ref{fig:wall} summarizes all four axes of the study. Table~\ref{tab:hw} reports the exact hardware wall transition, and Table~\ref{tab:qr} presents the complete 9-point accuracy, speed, and memory comparison.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/laptop_wall_4gb.png}
+\caption{Four-panel summary of the 4\,GB Laptop Wall on \texttt{RTX 3050m (4096\,MiB, Windows~10, llama.cpp b13559)}. \textbf{(A)} Peak Dedicated VRAM and dGPU-isolated WDDM Shared $\Delta$ at 8K \texttt{Q8\_0} KV (\texttt{-ngl 99}); \textbf{(B)} decode throughput across context/KV profiles with \texttt{-fit on} stars; \textbf{(C)} blind \textsc{MultiPL-E} Pass@1 and \textsc{Cairn Systems} Compile@1; \textbf{(D)} consumer 4\,GB Pareto frontier.}
+\label{fig:wall}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Selected 8K \texttt{Q8\_0} KV hardware probes plus full wall-crossing sweep for \texttt{Qwen3.5-4B Q6\_K} (\texttt{RTX 3050m 4\,GB}).}
+\label{tab:hw}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrrl@{}}
+\toprule
+Model (GGUF GiB) & Profile & Ctx / KV & Peak Ded. (MiB) & +$\Delta$ Ded. & Shared $\Delta$ & Decode tok/s & Prompt tok/s & Status \\
+\midrule
+\texttt{Qwen3.5-2B Q4\_K\_M} (1.193) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 2306 & +1386 & 87.2 & 96.68 & 836.8 & Full GPU \\
+\texttt{MiniCPM5-2B Q4\_K\_M} (1.454) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 2508 & +1632 & 83.5 & 86.63 & 1293.2 & Full GPU \\
+\texttt{Qwen3.5-2B Q6\_K} (1.467) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 2542 & +1667 & 84.1 & 82.18 & 413.0 & Full GPU \\
+\textsc{Motif-Rust-3B Q4\_K\_M} (1.797) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 2765 & +2103 & 82.3 & 72.86 & 1110.1 & Full GPU \\
+\textsc{Motif-Rust-3B Q6\_K} (2.364) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 3581 & +2677 & 83.4 & 53.23 & 811.8 & Full GPU \\
+\texttt{MiniCPM5-2B Q8\_0} (2.496) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 3481 & +2575 & 84.0 & 60.85 & 1082.0 & Full GPU \\
+\texttt{Qwen3.5-4B Q4\_K\_M} (2.553) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 3648 & +2919 & 86.3 & 48.72 & 228.7 & Full GPU \\
+\textbf{\texttt{Gemma-4-E2B-it Q4\_K\_M}} (2.893) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & \textbf{2232} & +1564 & 86.0 & \textbf{83.96} & 501.7 & Full GPU (PLE) \\
+\midrule
+\texttt{Qwen3.5-4B Q6\_K} (3.284) & \texttt{4k\_f16} & 4K \texttt{FP16} & 3898 & +3239 & \textbf{172.6} & 14.51 & 177.9 & WDDM Spill \\
+\texttt{Qwen3.5-4B Q6\_K} (3.284) & \texttt{4k\_q8} & 4K \texttt{Q8\_0} & 3833 & +3468 & \textbf{198.2} & 13.36 & 72.4 & WDDM Spill \\
+\texttt{Qwen3.5-4B Q6\_K} (3.284) & \texttt{8k\_q8} & 8K \texttt{Q8\_0} & 3867 & +3473 & \textbf{283.6} & 12.82 & 79.4 & WDDM Spill \\
+\texttt{Qwen3.5-4B Q6\_K} (3.284) & \texttt{16k\_q8} & 16K \texttt{Q8\_0} & 3854 & +3460 & \textbf{433.6} & 12.39 & 75.6 & WDDM Spill \\
+\textbf{\texttt{Qwen3.5-4B Q6\_K}} (3.284) & \texttt{8k\_q8\_autofit} & 8K \texttt{Q8\_0} & \textbf{2817} & +2452 & 95.3 & \textbf{14.97} & 60.6 & CPU Offload \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Blind 51-task Rust evaluation (\textsc{MultiPL-E [0..29]} + \textsc{Cairn Systems (21)}, \texttt{--reasoning off}, \texttt{RTX 3050m 4\,GB}).}
+\label{tab:qr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Model (Quant, GiB) & Profile & ME Pass & ME Comp & $\mathrm{QR}_q$ ($\Delta$\,pp) & Sys Pass & Sys Comp & Sys Clippy & ME tok/s & Peak MiB & Shr $\Delta$ \\
+\midrule
+\texttt{Qwen3.5-2B} (\texttt{Q4\_K\_M}, 1.19) & \texttt{8k\_q8} & 33.3\% & 70.0\% & \textbf{71.4\% ($-13.3$)} & 9.5\% & 23.8\% & 9.5\% & 104.0 & 2038 & 94.8 \\
+\texttt{Qwen3.5-2B} (\texttt{Q6\_K}, 1.47) & \texttt{8k\_q8} & \textbf{50.0\%} & 76.7\% & 107.1\% ($+3.3$)$^*$ & 9.5\% & 28.6\% & 14.3\% & 91.5 & 2332 & 97.1 \\
+\texttt{MiniCPM5-2B} (\texttt{Q4\_K\_M}, 1.45) & \texttt{8k\_q8} & 40.0\% & 53.3\% & \textbf{63.2\% ($-23.3$)} & 4.8\% & 9.5\% & 4.8\% & 91.9 & 2292 & 90.5 \\
+\texttt{MiniCPM5-2B} (\texttt{Q8\_0}, 2.50) & \texttt{8k\_q8} & \textbf{60.0\%} & 63.3\% & 94.7\% ($-3.3$) & 4.8\% & \textbf{19.1\%} & 4.8\% & 61.4 & 3241 & 120.4 \\
+\textsc{Motif-Rust-3B v1} (\texttt{Q4\_K\_M}, 1.80) & \texttt{8k\_q8} & 83.3\% & 96.7\% & 96.2\% ($-3.3$) & 4.8\% & 42.9\% & 28.6\% & 75.1 & 2897 & 0.0 \\
+\textbf{\textsc{Motif-Rust-3B v1} (\texttt{Q6\_K}, 2.36)} & \texttt{8k\_q8} & \textbf{90.0\%} & \textbf{100.0\%} & 103.8\% ($+3.3$)$^*$ & 14.3\% & \textbf{66.7\%} & \textbf{38.1\%} & 60.7 & 3477 & 0.0 \\
+\texttt{Qwen3.5-4B} (\texttt{Q4\_K\_M}, 2.55) & \texttt{8k\_q8} & 60.0\% & 73.3\% & 94.7\% ($-3.3$) & 19.1\% & 33.3\% & 14.3\% & 46.1 & 3623 & 105.4 \\
+\textbf{\texttt{Gemma-4-E2B-it} (\texttt{Q4\_K\_M}, 2.89)} & \texttt{8k\_q8} & \textbf{86.7\%} & 93.3\% & --- & \textbf{52.4\%} & 61.9\% & \textbf{38.1\%} & \textbf{80.0} & \textbf{2174} & 127.1 \\
+\texttt{Qwen3.5-4B} (\texttt{Q6\_K}, 3.28) & \texttt{8k\_q8\_autofit} & 70.0\% & 86.7\% & 110.5\% ($+6.7$)$^*$ & --- & --- & --- & 13.8 & 2970 & 88.0 \\
+\bottomrule
+\end{tabular}}
+\\[0.25em]
+\raggedright\scriptsize $^*$ On $N=30$, $+3.3$ to $+6.7$\,pp ($+1$--$2$ tasks) vs.\ T4 FP16 reflects greedy tie-breaking variance across \texttt{CUDA sm\_86} and \texttt{PyTorch Turing FP16} kernels. \texttt{Gemma-4-E2B-it} has no prior T4 FP16 Rust baseline in \texttt{CAIRN-TR-2026-03}; all 51 outputs had \texttt{reasoning\_chars = 0}.
+\end{table}
+
+\section{Four Key Empirical Findings}
+\begin{enumerate}
+  \item \textbf{Exact mechanics of the 4\,GB wall (silent WDDM spillover vs.\ \texttt{-fit on}):} Across 1.19--2.55\,GiB GGUFs, \texttt{-ngl 99} keeps all models completely in Dedicated VRAM (2{,}306--3{,}648\,MiB at 8K \texttt{Q8\_0} KV; flat speed from 4K to 16K). Once \texttt{Qwen3.5-4B Q6\_K} (3.284\,GiB) crosses the wall, \texttt{nvidia-smi} silently plateaus at 3{,}833--3{,}898\,MiB while dGPU Shared $\Delta$ grows monotonically ($172.6 \to 198.2 \to 283.6 \to 433.6$\,MiB) and decode falls \textbf{$3.8\times$} ($48.7 \to 12.8$\,tok/s at 8K). Enabling explicit \texttt{-fit on} lowers Peak Dedicated by \textbf{$-1{,}050$\,MiB} ($3{,}867 \to 2{,}817$\,MiB), restores Shared $\Delta$ to 95.3\,MiB, and outperforms silent spillover by \textbf{$+16.8\%$} ($14.97$ vs.\ $12.82$\,tok/s).
+  \item \textbf{The 2B--3B 4-bit quantization trap holds across 3 independent architectures:} On blind \textsc{MultiPL-E}, \texttt{Q4\_K\_M} lost \textbf{$-13.3$\,pp} on \texttt{Qwen3.5-2B} \citep{qwen35_2026} (33.3\% vs.\ 46.7\% FP16; \texttt{Q6\_K} hit 50.0\%), \textbf{$-23.3$\,pp} on \texttt{MiniCPM5-2B} \citep{minicpm5_2026} (40.0\% vs.\ 63.3\% FP16, halving Systems Compile@1; \texttt{Q8\_0} recovered 60.0\% and $2\times$ Systems Compile), and \textbf{$-23.8$\,pp} Systems Compile@1 on \textsc{Motif-Rust-3B v1} (\texttt{Q6\_K}: 90.0\% ME, 66.7\% Systems Compile). For 2B--3B coding models on 4\,GB laptops, \textbf{\texttt{Q6\_K} should replace \texttt{Q4\_K\_M} as the default}.
+  \item \textbf{Off-VRAM embedding tables (\textsc{PLE}) dramatically reshape the 4\,GB frontier:} Despite occupying 2.893\,GiB on disk, \texttt{Gemma-4-E2B-it Q4\_K\_M} \citep{gemma4_2026} used only \textbf{2{,}174--2{,}275\,MiB Peak Dedicated VRAM} (1{,}300\,MiB leaner than \textsc{Motif-Rust-3B Q6\_K}) while generating \textbf{80.0--84.8\,tok/s} even at 16K context. Without any chain-of-thought tokens, it achieved \textbf{86.7\%} blind \textsc{MultiPL-E} Pass@1 and \textbf{52.4\% (11/21)} blind Systems Rust Pass@1 --- \textbf{$3.67\times$} \textsc{Motif-Rust-3B Q6\_K} (14.3\%) and \textbf{$2.75\times$} \texttt{Qwen3.5-4B Q4\_K\_M} (19.1\%). This directly validates keeping sparse lookup capacity outside scarce dGPU VRAM (mirroring host-RAM \textsc{Engram} tables in our \textsc{Cadenza} architecture).
+  \item \textbf{4B quantization resilience meets the memory ceiling:} Unlike the 2B--3B models, \texttt{Qwen3.5-4B Q4\_K\_M} retained \textbf{94.7\%} of FP16 Pass@1 (60.0\% vs.\ 63.3\%, Systems Pass@1 19.1\%) right below the wall (3{,}623\,MiB, 46.1\,tok/s). Its \texttt{Q6\_K} build reached 70.0\% ME Pass@1 only through CPU offloading at 13.8\,tok/s.
+\end{enumerate}
+
+\section{Verified Ecosystem Gaps on 4\,GB Laptops}
+Two prominent late-2026 models could not be included inside stock \texttt{llama.cpp b13559} on 4\,GB VRAM:
+\begin{itemize}
+  \item \textbf{\texttt{google/gemma-4-E4B-it (Q4\_K\_M)}:} 4.635\,GiB on disk exceeds physical 4{,}096\,MiB VRAM before allocating KV cache or Windows DWM overhead.
+  \item \textbf{\texttt{NVIDIA-Nemotron-Labs-Dory2.0-4B}} \citep{nvidia2026dory2}: The official Hugging Face repository currently ships \textbf{BF16-only (7.677\,GiB)} and depends on unmerged \texttt{llama.cpp PR \#32766} (absent from stock \texttt{b13559}). Measuring \texttt{Dory2.0-4B}'s quantization retention across loop depths $K = 1..4$ remains an open follow-up once PR \#32766 lands in mainline \texttt{llama.cpp}.
+\end{itemize}
+
+\section{Limitations}
+We evaluate one Windows~10 WDDM reference laptop (\texttt{RTX 3050m 4\,GB}), one inference backend (\texttt{llama.cpp b13559} \citep{llamacpp2026}), greedy decoding (\texttt{temp=0.0}, non-thinking), and $N=51$ blind Rust tasks. \texttt{Gemma-4-E2B-it}'s 51-task Shared $\Delta$ landed at 127.1\,MiB (just below our 128\,MiB cutoff) while holding 2{,}174\,MiB Dedicated and 80.0\,tok/s, reflecting normal CUDA staging variance rather than thrashing. Extending this suite to thinking-budget sweeps (\texttt{0..4096} tokens) and \texttt{cairn-motif-ui} browser benchmarks is ongoing work.
+
+\section*{Artifacts and Reproducibility}
+All benchmark scripts, 38-probe hardware logs, per-task \texttt{cairn.trace.v1} JSONL files, and plotting code are released under Apache-2.0 at \url{https://github.com/Cairn-Artificial-intelligence/cairn-slate}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

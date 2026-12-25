@@ -1,0 +1,48 @@
+{
+  "slug": "qwen35_4b_q6_k",
+  "label": "Qwen3.5-4B (Q6_K)",
+  "family": "Qwen3.5-4B",
+  "arch": "Hybrid DeltaNet+GQA",
+  "quant": "Q6_K",
+  "gguf_file": "Qwen3.5-4B-Q6_K.gguf",
+  "gguf_gib": 3.284,
+  "profile_id": "8k_q8_autofit",
+  "context": 8192,
+  "kv_type": "q8_0",
+  "autofit": true,
+  "elapsed_sec": 455.9,
+  "memory": {
+    "baseline_dedicated_mib": 574.0,
+    "peak_dedicated_mib": 2970.0,
+    "dedicated_delta_mib": 2396.0,
+    "baseline_shared_mib": 97.9,
+    "peak_shared_mib": 185.9,
+    "shared_delta_mib": 88.0,
+    "true_full_gpu": true,
+    "samples": 180
+  },
+  "fp16_ref": {
+    "me_pass_pct": 63.33,
+    "me_comp_pct": 83.33,
+    "sys_pass_pct": 14.29,
+    "sys_comp_pct": 23.81
+  },
+  "suites": {
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 86.67,
+      "pass_at_1_pct": 70.0,
+      "clippy_clean_pct": 86.67,
+      "mean_tokens": 119.2,
+      "mean_decode_tps": 13.84,
+      "quantization_retention": {
+        "pass_fp16_pct": 63.33,
+        "pass_quant_pct": 70.0,
+        "qr_pct": 110.53,
+        "delta_pp": 6.67
+      }
+    }
+  },
+  "trace_file": "c:\\WorkSpace\\LLM\\cairn-org\\cairn-slate\\benchmarks\\laptop_wall_4gb\\results\\trace_qwen35_4b_q6_k.jsonl",
+  "status": "ok"
+}

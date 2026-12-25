@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "report_id": "CAIRN-TR-2026-07",
+  "status": "verified",
+  "published_date": "2026-12-25",
+  "organization": "Cairn Artificial Intelligence",
+  "website": "https://cairnlab.cv",
+  "repository": "https://github.com/Cairn-Artificial-intelligence/cairn-slate",
+  "title": "The 4 GB Laptop Wall: Silent WDDM Spillover, Multi-Architecture Quantization Cliffs, and Real Consumer Usability of <=4B Models",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB, Windows 10, CUDA 13.5)",
+  "runtime": "llama.cpp b13559 (commit 6a72ead81, -fa on -np 1 -b 128 -ub 64 --jinja --reasoning off)",
+  "dgpu_wddm_instance": "luid_0x00000000_0x00012719_phys_0",
+  "assets": [
+    {
+      "id": "laptop_wall_4gb",
+      "title": "The 4 GB Laptop Wall — 4-Panel Measurement Summary",
+      "path": "assets/laptop_wall_4gb.png"
+    }
+  ],
+  "headline_findings": [
+    "Silent WDDM Shared GPU spillover hits Qwen3.5-4B Q6_K (3.284 GiB) under -ngl 99 -fit off: zero OOM errors, Dedicated caps at 3833-3898 MiB, while dGPU Shared delta climbs from 172.6 MiB (4K FP16) -> 198.2 MiB (4K Q8_0) -> 283.6 MiB (8K Q8_0) -> 433.6 MiB (16K Q8_0), collapsing decode speed 3.8x vs Q4_K_M (12.39-14.51 vs 48.72-49.42 tok/s). Explicit -fit on lowers Peak Dedicated by -1050 MiB (3867 -> 2817 MiB), clears spill (95.3 MiB), and runs 16.8% faster (14.97 vs 12.82 tok/s).",
+    "Multi-architecture 4-bit quantization cliff on 2B-3B Rust synthesis: Qwen3.5-2B Q4_K_M -> Q6_K jumps +16.7 pp (33.3% -> 50.0%, QR_q 71.4% -> 107.1%); MiniCPM5-2B Q4_K_M -> Q8_0 jumps +20.0 pp (40.0% -> 60.0%, QR_q 63.2% -> 94.7%, Systems Compile 9.5% -> 19.1%); Motif-Rust-3B v1 Q4_K_M -> Q6_K jumps +6.7 pp (83.3% -> 90.0%) and +23.8 pp Systems Compile (42.9% -> 66.7%). All three higher-precision quants fit 100% on-GPU in 4 GB VRAM.",
+    "Per-Layer Embeddings (PLE) host-RAM efficiency surprise: google/gemma-4-E2B-it Q4_K_M (2.893 GiB file on disk) occupies only 2174-2275 MiB Peak Dedicated VRAM (+1549-1614 MiB delta, 1300 MiB leaner than Motif-Rust-3B Q6_K) at 80.0-84.8 tok/s with 0 non-empty reasoning traces, scoring 86.67% blind MultiPL-E Pass@1 (93.33% Compile@1) and 52.38% (11/21) blind Cairn Systems Pass@1 (3.67x Motif-Rust-3B Q6_K and 2.75x Qwen3.5-4B Q4_K_M).",
+    "Qwen3.5-4B Q4_K_M (2.553 GiB) is resilient at 4 bits (60.0% vs 63.3% FP16, QR_q=94.7%, Systems Pass@1 19.05%) at 46.1-49.4 tok/s full-GPU, whereas Q6_K (3.284 GiB) reaches 70.0% MultiPL-E only at 13.8 tok/s via CPU offload (-fit on).",
+    "Verified ecosystem gaps for 4 GB laptops: gemma-4-E4B-it Q4_K_M (4.635 GiB) exceeds 4.00 GiB physical VRAM before KV cache/DWM; NVIDIA-Nemotron-Labs-Dory2.0-4B official HF repo ships BF16-only (7.677 GiB) and requires unmerged llama.cpp PR #32766 (absent in stock b13559)."
+  ],
+  "results_summary_file": "benchmarks/laptop_wall_4gb/results/laptop_wall_summary.json",
+  "ecosystem_excluded": [
+    {
+      "model": "google/gemma-4-E4B-it (Q4_K_M)",
+      "gguf_gib": 4.635,
+      "reason": "File size alone exceeds physical 4.00 GiB VRAM before KV cache or Windows DWM overhead."
+    },
+    {
+      "model": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B",
+      "gguf_gib": 7.677,
+      "reason": "Official HF repo ships BF16-only (7.677 GiB) and requires unmerged llama.cpp PR #32766 (dory arch absent in b13559)."
+    }
+  ],
+  "qr_table": [
+    {"label": "Qwen3.5-2B (Q4_K_M)", "gguf_gib": 1.193, "profile": "8k_q8", "me_pass_pct": 33.33, "me_comp_pct": 70.0, "me_qr_pct": 71.42, "sys_pass_pct": 9.52, "sys_comp_pct": 23.81, "me_tps": 104.01, "peak_ded_mib": 2038.0, "shared_delta_mib": 94.8, "full_gpu": true},
+    {"label": "MiniCPM5-2B (Q4_K_M)", "gguf_gib": 1.454, "profile": "8k_q8", "me_pass_pct": 40.0, "me_comp_pct": 53.33, "me_qr_pct": 63.16, "sys_pass_pct": 4.76, "sys_comp_pct": 9.52, "me_tps": 91.88, "peak_ded_mib": 2292.0, "shared_delta_mib": 90.5, "full_gpu": true},
+    {"label": "Qwen3.5-2B (Q6_K)", "gguf_gib": 1.467, "profile": "8k_q8", "me_pass_pct": 50.0, "me_comp_pct": 76.67, "me_qr_pct": 107.14, "sys_pass_pct": 9.52, "sys_comp_pct": 28.57, "me_tps": 91.51, "peak_ded_mib": 2332.0, "shared_delta_mib": 97.1, "full_gpu": true},
+    {"label": "Motif-Rust-3B v1 (Q4_K_M)", "gguf_gib": 1.797, "profile": "8k_q8", "me_pass_pct": 83.33, "me_comp_pct": 96.67, "me_qr_pct": 96.15, "sys_pass_pct": 4.76, "sys_comp_pct": 42.86, "me_tps": 75.05, "peak_ded_mib": 2897.0, "shared_delta_mib": 0.0, "full_gpu": true},
+    {"label": "Motif-Rust-3B v1 (Q6_K)", "gguf_gib": 2.364, "profile": "8k_q8", "me_pass_pct": 90.0, "me_comp_pct": 100.0, "me_qr_pct": 103.84, "sys_pass_pct": 14.29, "sys_comp_pct": 66.67, "me_tps": 60.67, "peak_ded_mib": 3477.0, "shared_delta_mib": 0.0, "full_gpu": true},
+    {"label": "MiniCPM5-2B (Q8_0)", "gguf_gib": 2.496, "profile": "8k_q8", "me_pass_pct": 60.0, "me_comp_pct": 63.33, "me_qr_pct": 94.74, "sys_pass_pct": 4.76, "sys_comp_pct": 19.05, "me_tps": 61.39, "peak_ded_mib": 3241.0, "shared_delta_mib": 120.4, "full_gpu": true},
+    {"label": "Qwen3.5-4B (Q4_K_M)", "gguf_gib": 2.553, "profile": "8k_q8", "me_pass_pct": 60.0, "me_comp_pct": 73.33, "me_qr_pct": 94.74, "sys_pass_pct": 19.05, "sys_comp_pct": 33.33, "me_tps": 46.06, "peak_ded_mib": 3623.0, "shared_delta_mib": 105.4, "full_gpu": true},
+    {"label": "Gemma-4-E2B-it (Q4_K_M)", "gguf_gib": 2.893, "profile": "8k_q8", "me_pass_pct": 86.67, "me_comp_pct": 93.33, "me_qr_pct": null, "sys_pass_pct": 52.38, "sys_comp_pct": 61.9, "me_tps": 80.01, "peak_ded_mib": 2174.0, "shared_delta_mib": 127.1, "full_gpu": true},
+    {"label": "Qwen3.5-4B (Q6_K)", "gguf_gib": 3.284, "profile": "8k_q8_autofit", "me_pass_pct": 70.0, "me_comp_pct": 86.67, "me_qr_pct": 110.53, "sys_pass_pct": null, "sys_comp_pct": null, "me_tps": 13.84, "peak_ded_mib": 2970.0, "shared_delta_mib": 88.0, "full_gpu": false}
+  ]
+}

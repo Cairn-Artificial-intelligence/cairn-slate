@@ -13,6 +13,14 @@ Cairn Slate embeds a zero-dependency HTML workbench directly into the native Rus
 - **Managed `llama-server` Sidecar (`src/llama.rs`)**: Auto-discovers `llama-server`, spawns with Cairn's verified 4 GB VRAM flags (`-ngl 99 -c 8192 -np 1 -b 128 -ub 64 -fa on -ctk q8_0 -ctv q8_0 --jinja --spec-type ngram-simple --spec-ngram-simple-size-n 4 --spec-ngram-simple-size-m 16`), and guarantees child cleanup on `Drop` / `Ctrl+C`.
 - **Unified `cairn.trace.v1` JSONL Logger (`src/trace.rs`)**: Appends schema-compliant experiment telemetry inspectable live in the built-in Trace Inspector modal.
 
+## Technical Report: `CAIRN-TR-2026-07` (*The 4 GB Laptop Wall*)
+
+This repository also hosts the reproducible benchmark harness, raw 38-probe hardware matrix, `cairn.trace.v1` traces, 4-panel chart, and compiled LaTeX preprint for **`CAIRN-TR-2026-07`**:
+- Report: [`REPORT_4GB_WALL.md`](REPORT_4GB_WALL.md)
+- Machine-readable summary: [`report_4gb_wall.json`](report_4gb_wall.json)
+- Compiled PDF: [`paper/cairn_tr_2026_07_4gb_laptop_wall.pdf`](paper/cairn_tr_2026_07_4gb_laptop_wall.pdf)
+- Harness: [`benchmarks/laptop_wall_4gb/run_laptop_wall.py`](benchmarks/laptop_wall_4gb/run_laptop_wall.py)
+
 ## Quick Start
 
 ### Build

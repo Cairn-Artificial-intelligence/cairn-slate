@@ -1,0 +1,51 @@
+\begin{thebibliography}{7}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Cairn Artificial Intelligence}(2026)]{cairn2026rust}
+{Cairn Artificial Intelligence}.
+\newblock When domain compression breaks general reasoning: Compiler-verified
+  rust post-training and failure modes of 3b models on consumer 4 gb gpus,
+  2026.
+\newblock Technical Report CAIRN-TR-2026-03B.
+
+\bibitem[Cassano et~al.(2023)Cassano, Gouwar, Nguyen,
+  et~al.]{benallal2022multiple}
+Federico Cassano, John Gouwar, Daniel Nguyen, et~al.
+\newblock Multipl-e: A scalable and polyglot approach to benchmarking neural
+  code generation, 2023.
+\newblock IEEE Transactions on Software Engineering; humaneval-rs split.
+
+\bibitem[{ggml-org}(2026)]{llamacpp2026}
+{ggml-org}.
+\newblock llama.cpp: Llm inference in c/c++ (build b13559, cuda 13.5), 2026.
+\newblock URL \url{https://github.com/ggml-org/llama.cpp}.
+
+\bibitem[{Google DeepMind}(2026)]{gemma4_2026}
+{Google DeepMind}.
+\newblock Gemma 4 open models: Per-layer embeddings for edge and laptop
+  deployment, 2026.
+\newblock URL \url{https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF}.
+
+\bibitem[{NVIDIA Nemotron Labs}(2026)]{nvidia2026dory2}
+{NVIDIA Nemotron Labs}.
+\newblock Dory2.0-4b: Elastic latent recurrence with last-loop kv cache.
+\newblock arXiv:2610.12582, 2026.
+\newblock URL
+  \url{https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF}.
+
+\bibitem[{OpenBMB}(2026)]{minicpm5_2026}
+{OpenBMB}.
+\newblock Minicpm5-2b: Compact dense gqa open-weight model, 2026.
+\newblock URL \url{https://huggingface.co/openbmb/MiniCPM5-2B-GGUF}.
+
+\bibitem[{Qwen Team}(2026)]{qwen35_2026}
+{Qwen Team}.
+\newblock Qwen3.5: Hybrid gated deltanet and partial-rope attention models,
+  2026.
+\newblock URL \url{https://huggingface.co/Qwen/Qwen3.5-4B}.
+
+\end{thebibliography}
