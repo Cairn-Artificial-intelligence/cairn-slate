@@ -1,0 +1,202 @@
+=== GPU & Runtime ===
+[cmd] nvidia-smi --query-gpu=name,compute_cap,memory.total,memory.free --format=csv,noheader
+Tesla T4, 7.5, 15360 MiB, 14913 MiB
+torch=2.14.1+cu130 transformers=5.24.1 cuda=13.0
+[rust] Installing minimal rustc + clippy via rustup...
+[cmd] bash -lc curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component clippy --no-modify-path
+info: downloading installer
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-gnu
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-12-24 for version 1.101.0 (4fe83d837 2026-12-22)
+info: downloading 4 components
+info: default toolchain set to stable-x86_64-unknown-linux-gnu
+
+  stable-x86_64-unknown-linux-gnu installed - rustc 1.101.0 (4fe83d837 2026-12-22)
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory (/tmp/cargo/bin) in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under /tmp/cargo.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/tmp/cargo/env" # For sh/ash/dash/pdksh/bash
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+CC_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+CC_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:rerun-if-env-changed=CPATH
+cargo:rerun-if-env-changed=C_INCLUDE_PATH
+cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+cargo:rerun-if-env-changed=COMPILER_PATH
+cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+CPPFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+CPPFLAGS_x86_64-unknown-linux-gnu = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+[cmd] rustc --version
+rustc 1.101.0 (4fe83d837 2026-12-22)
+[cmd] clippy-driver --version
+clippy 0.1.101 (4fe83d837d 2026-12-22)
+[pip] Gemma4Config already available.
+[cmd] git clone --depth 1 https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust.git /tmp/cairn-motif-rust
+Cloning into '/tmp/cairn-motif-rust'...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating test split:   0%|          | 0/156 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 156/156 [00:00<00:00, 3434.02 examples/s]
+[tasks] Loaded 30 MultiPL-E + 21 Cairn Systems = 51
+[tok] eos=1 bos='<bos>' pad=0
+[load] Trying AutoModelForCausalLM (dtype=bfloat16, attn=sdpa)...
+[load] AutoModelForCausalLM failed: ValueError: Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet. Please request the support for this architecture: https://github.com/huggingface/transformers/issues/28005. If you believe this error is a bug, please open an issue in Transformers GitHub repository and load your model with the argument `attn_implementation="eager"` meanwhile. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="eager")`
+[load] Trying AutoModelForMultimodalLM (dtype=bfloat16, attn=sdpa)...
+[load] AutoModelForMultimodalLM failed: ValueError: Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet. Please request the support for this architecture: https://github.com/huggingface/transformers/issues/28005. If you believe this error is a bug, please open an issue in Transformers GitHub repository and load your model with the argument `attn_implementation="eager"` meanwhile. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="eager")`
+[load] Trying AutoModelForImageTextToText (dtype=bfloat16, attn=sdpa)...
+[load] AutoModelForImageTextToText failed: ValueError: Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet. Please request the support for this architecture: https://github.com/huggingface/transformers/issues/28005. If you believe this error is a bug, please open an issue in Transformers GitHub repository and load your model with the argument `attn_implementation="eager"` meanwhile. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="eager")`
+[smoke] attn=sdpa raised RuntimeError: Failed to load google/gemma-4-E2B-it in unquantized bfloat16 (attn=sdpa): Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet. Please request the support for this architecture: https://github.com/huggingface/transformers/issues/28005. If you believe this error is a bug, please open an issue in Transformers GitHub repository and load your model with the argument `attn_implementation="eager"` meanwhile. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="eager")`
+Traceback (most recent call last):
+  File "/content/remote_gemma4_bf16_rust.py", line 394, in main
+    model, cls_name = load_gemma4_bf16(attempt_attn)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/content/remote_gemma4_bf16_rust.py", line 192, in load_gemma4_bf16
+    raise RuntimeError(f"Failed to load {MODEL_ID} in unquantized bfloat16 (attn={attn_impl}): {last_err}")
+RuntimeError: Failed to load google/gemma-4-E2B-it in unquantized bfloat16 (attn=sdpa): Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet. Please request the support for this architecture: https://github.com/huggingface/transformers/issues/28005. If you believe this error is a bug, please open an issue in Transformers GitHub repository and load your model with the argument `attn_implementation="eager"` meanwhile. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="eager")`
+[load] Trying AutoModelForCausalLM (dtype=bfloat16, attn=eager)...
+Loading weights:   0%|          | 0/1951 [00:00<?, ?it/s]Loading weights:   3%|▎         | 59/1951 [00:00<00:08, 233.86it/s]Loading weights:   5%|▌         | 105/1951 [00:00<00:05, 314.20it/s]Loading weights:   7%|▋         | 142/1951 [00:00<00:06, 288.41it/s]Loading weights:   9%|▉         | 181/1951 [00:00<00:05, 318.39it/s]Loading weights:  11%|█         | 216/1951 [00:00<00:06, 265.09it/s]Loading weights:  13%|█▎        | 255/1951 [00:00<00:06, 280.51it/s]Loading weights:  15%|█▌        | 295/1951 [00:01<00:05, 310.44it/s]Loading weights:  17%|█▋        | 329/1951 [00:01<00:05, 278.05it/s]Loading weights:  19%|█▉        | 369/1951 [00:01<00:05, 292.39it/s]Loading weights:  21%|██▏       | 415/1951 [00:01<00:04, 333.52it/s]Loading weights:  23%|██▎       | 451/1951 [00:01<00:04, 324.56it/s]Loading weights:  25%|██▌       | 494/1951 [00:01<00:04, 350.48it/s]Loading weights:  27%|██▋       | 531/1951 [00:01<00:04, 305.69it/s]Loading weights:  29%|██▉       | 573/1951 [00:01<00:04, 315.22it/s]Loading weights:  32%|███▏      | 615/1951 [00:01<00:03, 340.68it/s]Loading weights:  33%|███▎      | 651/1951 [00:02<00:04, 316.38it/s]Loading weights:  35%|███▌      | 689/1951 [00:02<00:04, 302.11it/s]Loading weights:  38%|███▊      | 741/1951 [00:02<00:03, 356.17it/s]Loading weights:  38%|███▊      | 741/1951 [00:12<00:03, 356.17it/s]Loading weights:  39%|███▊      | 755/1951 [00:24<03:53,  5.13it/s] Loading weights:  39%|███▉      | 759/1951 [00:24<03:43,  5.33it/s]Loading weights:  40%|████      | 786/1951 [00:24<02:34,  7.52it/s]Loading weights:  41%|████▏     | 807/1951 [00:25<01:58,  9.67it/s]Loading weights:  42%|████▏     | 824/1951 [00:25<01:32, 12.13it/s]Loading weights:  43%|████▎     | 838/1951 [00:25<01:17, 14.44it/s]Loading weights:  44%|████▎     | 850/1951 [00:26<01:05, 16.71it/s]Loading weights:  44%|████▍     | 860/1951 [00:26<00:55, 19.68it/s]Loading weights:  45%|████▍     | 869/1951 [00:26<00:47, 22.67it/s]Loading weights:  45%|████▍     | 877/1951 [00:26<00:41, 26.09it/s]Loading weights:  45%|████▌     | 885/1951 [00:26<00:36, 29.31it/s]Loading weights:  46%|████▌     | 892/1951 [00:26<00:32, 32.61it/s]Loading weights:  46%|████▌     | 899/1951 [00:26<00:29, 35.08it/s]Loading weights:  47%|████▋     | 911/1951 [00:27<00:22, 45.23it/s]Loading weights:  47%|████▋     | 918/1951 [00:27<00:22, 44.98it/s]Loading weights:  47%|████▋     | 925/1951 [00:27<00:20, 48.94it/s]Loading weights:  48%|████▊     | 932/1951 [00:27<00:24, 41.96it/s]Loading weights:  48%|████▊     | 944/1951 [00:27<00:18, 53.45it/s]Loading weights:  49%|████▊     | 951/1951 [00:27<00:19, 50.63it/s]Loading weights:  49%|████▉     | 962/1951 [00:27<00:16, 58.94it/s]Loading weights:  50%|████▉     | 969/1951 [00:28<00:17, 54.81it/s]Loading weights:  50%|█████     | 979/1951 [00:28<00:16, 60.30it/s]Loading weights:  51%|█████     | 986/1951 [00:28<00:17, 55.71it/s]Loading weights:  51%|█████     | 992/1951 [00:28<00:18, 52.65it/s]Loading weights:  51%|█████     | 998/1951 [00:28<00:19, 48.99it/s]Loading weights:  52%|█████▏    | 1009/1951 [00:28<00:20, 45.15it/s]Loading weights:  52%|█████▏    | 1014/1951 [00:29<00:22, 42.21it/s]Loading weights:  52%|█████▏    | 1019/1951 [00:29<00:23, 39.45it/s]Loading weights:  53%|█████▎    | 1027/1951 [00:29<00:23, 39.29it/s]Loading weights:  53%|█████▎    | 1031/1951 [00:29<00:32, 28.30it/s]Loading weights:  53%|█████▎    | 1041/1951 [00:29<00:26, 34.08it/s]Loading weights:  54%|█████▎    | 1045/1951 [00:30<00:34, 26.20it/s]Loading weights:  54%|█████▍    | 1055/1951 [00:30<00:27, 32.11it/s]Loading weights:  54%|█████▍    | 1059/1951 [00:30<00:35, 25.30it/s]Loading weights:  55%|█████▍    | 1068/1951 [00:30<00:29, 30.19it/s]Loading weights:  55%|█████▍    | 1072/1951 [00:31<00:36, 24.07it/s]Loading weights:  55%|█████▌    | 1079/1951 [00:31<00:28, 30.43it/s]Loading weights:  56%|█████▌    | 1083/1951 [00:31<00:29, 29.44it/s]Loading weights:  56%|█████▌    | 1087/1951 [00:31<00:37, 22.93it/s]Loading weights:  56%|█████▌    | 1096/1951 [00:32<00:29, 28.74it/s]Loading weights:  56%|█████▋    | 1100/1951 [00:32<00:37, 22.95it/s]Loading weights:  57%|█████▋    | 1111/1951 [00:32<00:27, 30.89it/s]Loading weights:  57%|█████▋    | 1115/1951 [00:32<00:34, 24.55it/s]Loading weights:  58%|█████▊    | 1125/1951 [00:33<00:26, 30.66it/s]Loading weights:  58%|█████▊    | 1129/1951 [00:33<00:33, 24.56it/s]Loading weights:  58%|█████▊    | 1139/1951 [00:33<00:26, 30.56it/s]Loading weights:  59%|█████▊    | 1143/1951 [00:33<00:33, 24.40it/s]Loading weights:  59%|█████▉    | 1148/1951 [00:33<00:28, 27.98it/s]Loading weights:  59%|█████▉    | 1153/1951 [00:34<00:33, 23.61it/s]Loading weights:  59%|█████▉    | 1156/1951 [00:34<00:35, 22.41it/s]Loading weights:  60%|█████▉    | 1164/1951 [00:34<00:29, 27.07it/s]Loading weights:  60%|█████▉    | 1168/1951 [00:34<00:29, 26.98it/s]Loading weights:  60%|██████    | 1171/1951 [00:34<00:31, 24.92it/s]Loading weights:  60%|██████    | 1179/1951 [00:35<00:25, 29.81it/s]Loading weights:  61%|██████    | 1183/1951 [00:35<00:33, 22.92it/s]Loading weights:  61%|██████    | 1193/1951 [00:35<00:25, 30.03it/s]Loading weights:  61%|██████▏   | 1197/1951 [00:35<00:31, 23.87it/s]Loading weights:  62%|██████▏   | 1207/1951 [00:36<00:24, 30.19it/s]Loading weights:  62%|██████▏   | 1211/1951 [00:36<00:30, 24.11it/s]Loading weights:  63%|██████▎   | 1220/1951 [00:36<00:21, 33.53it/s]Loading weights:  63%|██████▎   | 1225/1951 [00:37<00:31, 22.70it/s]Loading weights:  63%|██████▎   | 1236/1951 [00:37<00:23, 29.85it/s]Loading weights:  64%|██████▎   | 1241/1951 [00:37<00:28, 25.35it/s]Loading weights:  64%|██████▍   | 1251/1951 [00:37<00:22, 30.92it/s]Loading weights:  64%|██████▍   | 1255/1951 [00:38<00:27, 24.86it/s]Loading weights:  65%|██████▍   | 1265/1951 [00:38<00:30, 22.56it/s]Loading weights:  66%|██████▌   | 1279/1951 [00:38<00:24, 27.62it/s]Loading weights:  66%|██████▌   | 1283/1951 [00:39<00:24, 27.42it/s]Loading weights:  66%|██████▌   | 1290/1951 [00:39<00:20, 32.64it/s]Loading weights:  66%|██████▋   | 1295/1951 [00:39<00:18, 35.00it/s]Loading weights:  69%|██████▊   | 1338/1951 [00:39<00:05, 105.68it/s]Loading weights:  71%|███████   | 1388/1951 [00:39<00:03, 178.43it/s]Loading weights:  75%|███████▍  | 1461/1951 [00:39<00:01, 293.14it/s]Loading weights:  77%|███████▋  | 1507/1951 [00:39<00:01, 331.96it/s]Loading weights:  80%|███████▉  | 1560/1951 [00:39<00:01, 381.35it/s]Loading weights:  83%|████████▎ | 1624/1951 [00:39<00:00, 447.86it/s]Loading weights:  86%|████████▌ | 1674/1951 [00:40<00:00, 432.04it/s]Loading weights:  89%|████████▉ | 1745/1951 [00:40<00:00, 506.23it/s]Loading weights:  92%|█████████▏| 1799/1951 [00:40<00:00, 472.77it/s]Loading weights:  95%|█████████▌| 1863/1951 [00:40<00:00, 515.48it/s]Loading weights:  98%|█████████▊| 1917/1951 [00:40<00:00, 503.37it/s]Loading weights: 100%|██████████| 1951/1951 [00:40<00:00, 47.98it/s] 
+[model] {"model_class": "AutoModelForCausalLM", "attn_implementation": "eager", "total_params": 5104297504, "param_dtypes": {"torch.bfloat16": 988}, "cuda_allocated_gib": 9.508, "cuda_reserved_gib": 9.584}
+[eos] Using EOS IDs: [1, 50, 106]
+[smoke] Running 1-task BF16 smoke gate (attn=eager)...
+[smoke] prompt_head='<bos><|turn>system\nYou are a Rust systems programmer. Write clean, idiomatic, safe Rust 2021 code using only the standard library (no `unsafe`, no `fn main()`). Output your final code inside a single ' add_special=False
+[smoke] tok=128 tps=11.39 finite=True elapsed=11.24s
+[smoke] output_head='```rust\nfn has_close_elements(numbers: Vec<f64>, threshold: f64) -> bool {\n    if numbers.len() < 2 {\n        return false;\n    }\n\n    // To efficiently check for close elements, we should sort the vector first.\n    let mut sorted_numbers ='
+=== Starting 51-task Unquantized BF16 Eval (AutoModelForCausalLM, attn=eager) ===
+  [01/51] multiple_e_humaneval_rs/HumanEval_0_has_close_elements | passed           | tok= 206 | 12.52 tok/s | think_leak=0
+  [02/51] multiple_e_humaneval_rs/HumanEval_1_separate_paren_groups | compile_error    | tok=1024 | 12.47 tok/s | think_leak=0
+  [03/51] multiple_e_humaneval_rs/HumanEval_2_truncate_number  | passed           | tok=  31 | 12.36 tok/s | think_leak=0
+  [04/51] multiple_e_humaneval_rs/HumanEval_3_below_zero       | passed           | tok=  69 | 12.78 tok/s | think_leak=0
+  [05/51] multiple_e_humaneval_rs/HumanEval_4_mean_absolute_deviation | passed           | tok= 178 | 11.97 tok/s | think_leak=0
+  [06/51] multiple_e_humaneval_rs/HumanEval_5_intersperse      | passed           | tok= 163 | 12.19 tok/s | think_leak=0
+  [07/51] multiple_e_humaneval_rs/HumanEval_6_parse_nested_parens | passed           | tok= 257 | 12.58 tok/s | think_leak=0
+  [08/51] multiple_e_humaneval_rs/HumanEval_7_filter_by_substring | passed           | tok=  58 | 11.05 tok/s | think_leak=0
+  [09/51] multiple_e_humaneval_rs/HumanEval_8_sum_product      | passed           | tok=  71 | 12.79 tok/s | think_leak=0
+  [10/51] multiple_e_humaneval_rs/HumanEval_9_rolling_max      | passed           | tok= 149 | 12.37 tok/s | think_leak=0
+  [11/51] multiple_e_humaneval_rs/HumanEval_10_make_palindrome | passed           | tok= 485 | 12.52 tok/s | think_leak=0
+  [12/51] multiple_e_humaneval_rs/HumanEval_11_string_xor      | passed           | tok= 306 | 12.39 tok/s | think_leak=0
+  [13/51] multiple_e_humaneval_rs/HumanEval_12_longest         | test_fail        | tok=  32 | 12.22 tok/s | think_leak=0
+  [14/51] multiple_e_humaneval_rs/HumanEval_13_greatest_common_divisor | passed           | tok= 135 | 12.07 tok/s | think_leak=0
+  [15/51] multiple_e_humaneval_rs/HumanEval_14_all_prefixes    | passed           | tok= 124 | 12.04 tok/s | think_leak=0
+  [16/51] multiple_e_humaneval_rs/HumanEval_15_string_sequence | passed           | tok=  96 | 11.85 tok/s | think_leak=0
+  [17/51] multiple_e_humaneval_rs/HumanEval_16_count_distinct_characters | passed           | tok= 208 | 12.69 tok/s | think_leak=0
+  [18/51] multiple_e_humaneval_rs/HumanEval_17_parse_music     | test_fail        | tok= 682 | 12.52 tok/s | think_leak=0
+  [19/51] multiple_e_humaneval_rs/HumanEval_18_how_many_times  | passed           | tok= 472 | 12.50 tok/s | think_leak=0
+  [20/51] multiple_e_humaneval_rs/HumanEval_19_sort_numbers    | type_trait_error | tok= 383 | 12.32 tok/s | think_leak=0
+  [21/51] multiple_e_humaneval_rs/HumanEval_20_find_closest_elements | passed           | tok= 446 | 12.51 tok/s | think_leak=0
+  [22/51] multiple_e_humaneval_rs/HumanEval_21_rescale_to_unit | passed           | tok= 362 | 12.62 tok/s | think_leak=0
+  [23/51] multiple_e_humaneval_rs/HumanEval_23_strlen          | passed           | tok=  27 | 12.48 tok/s | think_leak=0
+  [24/51] multiple_e_humaneval_rs/HumanEval_24_largest_divisor | passed           | tok= 306 | 12.47 tok/s | think_leak=0
+  [25/51] multiple_e_humaneval_rs/HumanEval_25_factorize       | passed           | tok= 226 | 12.51 tok/s | think_leak=0
+  [26/51] multiple_e_humaneval_rs/HumanEval_26_remove_duplicates | passed           | tok= 246 | 12.57 tok/s | think_leak=0
+  [27/51] multiple_e_humaneval_rs/HumanEval_27_flip_case       | passed           | tok=  97 | 12.06 tok/s | think_leak=0
+  [28/51] multiple_e_humaneval_rs/HumanEval_28_concatenate     | passed           | tok=  25 | 12.69 tok/s | think_leak=0
+  [29/51] multiple_e_humaneval_rs/HumanEval_29_filter_by_prefix | passed           | tok=  60 | 13.05 tok/s | think_leak=0
+  [30/51] multiple_e_humaneval_rs/HumanEval_30_get_positive    | passed           | tok=  52 | 11.30 tok/s | think_leak=0
+  [31/51] cairn_systems/rs_lifetime_longest_word     | passed           | tok= 356 | 12.57 tok/s | think_leak=0
+  [32/51] cairn_systems/rs_cow_normalize_spaces      | test_fail        | tok= 566 | 12.66 tok/s | think_leak=0
+  [33/51] cairn_systems/rs_split_mut_swap_halves     | type_trait_error | tok= 315 | 12.65 tok/s | think_leak=0
+  [34/51] cairn_systems/rs_error_kv_parser           | passed           | tok= 623 | 12.71 tok/s | think_leak=0
+  [35/51] cairn_systems/rs_ring_buffer               | borrow_checker_error | tok= 690 | 12.56 tok/s | think_leak=0
+  [36/51] cairn_systems/rs_trait_window_stats        | passed           | tok= 878 | 12.66 tok/s | think_leak=0
+  [37/51] cairn_systems/rs_lifetime_csv_zero_copy    | test_fail        | tok= 982 | 12.60 tok/s | think_leak=0
+  [38/51] cairn_systems/rs_concurrency_parallel_freq | compile_error    | tok= 661 | 12.52 tok/s | think_leak=0
+  [39/51] cairn_systems/rs_merge_intervals           | passed           | tok= 461 | 12.67 tok/s | think_leak=0
+  [40/51] cairn_systems/rs_top_k_frequent_lex        | passed           | tok= 817 | 12.55 tok/s | think_leak=0
+  [41/51] cairn_systems/rs_rle_codec                 | compile_error    | tok= 717 | 12.69 tok/s | think_leak=0
+  [42/51] cairn_systems/rs_lru_cache                 | compile_error    | tok=1024 | 12.46 tok/s | think_leak=0
+  [43/51] cairn_systems/rs_prefix_trie               | test_fail        | tok= 815 | 12.25 tok/s | think_leak=0
+  [44/51] cairn_systems/rs_topo_sort_lex             | passed           | tok= 876 | 12.38 tok/s | think_leak=0
+  [45/51] cairn_systems/rs_dsu_components            | passed           | tok= 667 | 12.50 tok/s | think_leak=0
+  [46/51] cairn_systems/rs_expr_eval_precedence      | compile_error    | tok=1024 | 12.65 tok/s | think_leak=0
+  [47/51] cairn_systems/rs_sliding_window_k_distinct | passed           | tok= 538 | 12.35 tok/s | think_leak=0
+  [48/51] cairn_systems/rs_subarray_sum_k            | passed           | tok= 559 | 12.67 tok/s | think_leak=0
+  [49/51] cairn_systems/rs_generic_dedup_preserve_order | passed           | tok= 312 | 12.57 tok/s | think_leak=0
+  [50/51] cairn_systems/rs_bracket_max_depth         | passed           | tok= 470 | 12.71 tok/s | think_leak=0
+  [51/51] cairn_systems/rs_ownership_min_heap_scheduler | compile_error    | tok=1024 | 12.73 tok/s | think_leak=0
+
+=== DONE ===
+{
+  "model_id": "google/gemma-4-E2B-it",
+  "dtype": "bfloat16",
+  "quantization": "none_bf16",
+  "model_class": "AutoModelForCausalLM",
+  "attn_implementation": "eager",
+  "param_dtypes": {
+    "torch.bfloat16": 988
+  },
+  "total_params": 5104297504,
+  "cuda_allocated_after_load_gib": 9.508,
+  "peak_vram_gib": 9.549,
+  "elapsed_sec": 1715.62,
+  "total_wall_sec": 1899.15,
+  "device": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "system_prompt": "You are a Rust systems programmer. Write clean, idiomatic, safe Rust 2021 code using only the standard library (no `unsafe`, no `fn main()`). Output your final code inside a single ```rust code block.",
+  "enable_thinking": false,
+  "temperature": 0.0,
+  "max_new_tokens": 1024,
+  "smoke_gate": {
+    "passed": true,
+    "prompt_tokens": 241,
+    "generated_tokens": 128,
+    "decode_tps": 11.39,
+    "finite_ok": true
+  },
+  "by_suite": {
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 93.33,
+      "pass_at_1_pct": 86.67,
+      "clippy_clean_pct": 86.67,
+      "borrow_checker_err_pct": 0.0,
+      "type_trait_err_pct": 3.33,
+      "mean_tokens": 232.5,
+      "mean_decode_tps": 12.35,
+      "leaked_think_count": 0
+    },
+    "cairn_systems": {
+      "n": 21,
+      "compile_at_1_pct": 66.67,
+      "pass_at_1_pct": 52.38,
+      "clippy_clean_pct": 33.33,
+      "borrow_checker_err_pct": 4.76,
+      "type_trait_err_pct": 4.76,
+      "mean_tokens": 684.5,
+      "mean_decode_tps": 12.58,
+      "leaked_think_count": 0
+    }
+  }
+}

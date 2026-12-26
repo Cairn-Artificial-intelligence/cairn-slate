@@ -1,0 +1,53 @@
+{
+  "model_id": "google/gemma-4-E2B-it",
+  "dtype": "bfloat16",
+  "quantization": "none_bf16",
+  "model_class": "AutoModelForCausalLM",
+  "attn_implementation": "eager",
+  "param_dtypes": {
+    "torch.bfloat16": 988
+  },
+  "total_params": 5104297504,
+  "cuda_allocated_after_load_gib": 9.508,
+  "peak_vram_gib": 9.549,
+  "elapsed_sec": 1715.62,
+  "total_wall_sec": 1899.15,
+  "device": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "5.24.1",
+  "system_prompt": "You are a Rust systems programmer. Write clean, idiomatic, safe Rust 2021 code using only the standard library (no `unsafe`, no `fn main()`). Output your final code inside a single ```rust code block.",
+  "enable_thinking": false,
+  "temperature": 0.0,
+  "max_new_tokens": 1024,
+  "smoke_gate": {
+    "passed": true,
+    "prompt_tokens": 241,
+    "generated_tokens": 128,
+    "decode_tps": 11.39,
+    "finite_ok": true
+  },
+  "by_suite": {
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 93.33,
+      "pass_at_1_pct": 86.67,
+      "clippy_clean_pct": 86.67,
+      "borrow_checker_err_pct": 0.0,
+      "type_trait_err_pct": 3.33,
+      "mean_tokens": 232.5,
+      "mean_decode_tps": 12.35,
+      "leaked_think_count": 0
+    },
+    "cairn_systems": {
+      "n": 21,
+      "compile_at_1_pct": 66.67,
+      "pass_at_1_pct": 52.38,
+      "clippy_clean_pct": 33.33,
+      "borrow_checker_err_pct": 4.76,
+      "type_trait_err_pct": 4.76,
+      "mean_tokens": 684.5,
+      "mean_decode_tps": 12.58,
+      "leaked_think_count": 0
+    }
+  }
+}

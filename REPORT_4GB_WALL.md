@@ -43,7 +43,7 @@ We tested **9 GGUF operating points (`1.193 → 3.284 GiB`) across 4 architectur
 
 ## 3. Compiler-Verified Rust Quantization Retention (`QR_q`, `N = 51` Blind)
 
-All evaluations ran deterministically (`temp=0.0`, `--reasoning off`, `max_tokens=1024`, local `rustc 1.98.0` + `clippy 0.1.98`). `QR_q = Pass@1_q / Pass@1_FP16` compares against the exact T4 FP16 non-thinking references from `CAIRN-TR-2026-03`.
+All evaluations ran deterministically (`temp=0.0`, `--reasoning off`, `max_tokens=1024`, local `rustc 1.98.0` + `clippy 0.1.98`). `QR_q = Pass@1_q / Pass@1_ref` compares against T4 `FP16` non-thinking references from `CAIRN-TR-2026-03`, except **`Gemma-4-E2B-it`**, which uses an unquantized **`torch.bfloat16`** Colab Tesla T4 reference (`9.549 GiB` peak VRAM, `988/988` BF16 tensors, `5.10B` total params, `0` leaked think tags) because Gemma 4 overflows raw `FP16` on Turing `sm_75`.
 
 | Model (`Quant`, `GGUF GiB`) | Profile | `ME [0..29]` Pass@1 | `ME` Comp@1 | `QR_q` (`Δ pp`) | `Systems (21)` Pass@1 | `Systems` Comp@1 | `Systems` Clippy | Mean `tok/s` (`ME`) | Peak Ded. MiB | Shared Δ |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -54,18 +54,18 @@ All evaluations ran deterministically (`temp=0.0`, `--reasoning off`, `max_token
 | `Motif-Rust-3B v1` (`Q4_K_M`, `1.80`) | `8k_q8` | `83.3%` | `96.7%` | `96.2%` (`−3.3`) | `4.8%` | `42.9%` | `28.6%` | `75.1` | `2897` | `0.0` |
 | **`Motif-Rust-3B v1` (`Q6_K`, `2.36`)** | `8k_q8` | **`90.0%`** | **`100.0%`** | `103.8%` (`+3.3`) | `14.3%` | **`66.7%`** | **`38.1%`** | `60.7` | `3477` | `0.0` |
 | `Qwen3.5-4B` (`Q4_K_M`, `2.55`) | `8k_q8` | `60.0%` | `73.3%` | `94.7%` (`−3.3`) | `19.1%` | `33.3%` | `14.3%` | `46.1` | `3623` | `105.4` |
-| **`Gemma-4-E2B-it` (`Q4_K_M`, `2.89`)** | `8k_q8` | **`86.7%`** | `93.3%` | *(no FP16 ref)* | **`52.4%` (`11/21`)** | `61.9%` | **`38.1%`** | **`80.0`** | **`2174`** | `127.1` |
+| **`Gemma-4-E2B-it` (`Q4_K_M`, `2.89`)** | `8k_q8` | **`86.7%`** | `93.3%` | **`100.0%` (`0.0`)**† | **`52.4%` (`11/21`)** | `61.9%` | **`38.1%`** | **`80.0`** | **`2174`** | `127.1` |
 | `Qwen3.5-4B` (`Q6_K`, `3.28`) | `8k_q8_autofit` | `70.0%` | `86.7%` | `110.5%` (`+6.7`) | *(skipped)* | *(skipped)* | *(skipped)* | `13.8` | `2970` | `88.0` |
 
-*(Full 38-probe matrix and per-task `cairn.trace.v1` JSONL traces live in `benchmarks/laptop_wall_4gb/results/`.)*
+*(† `Gemma-4-E2B-it` unquantized `BF16` Colab T4 reference: `MultiPL-E [0..29]` `86.67%` (`26/30`) Pass@1 / `93.33%` Comp@1 → **`QR_q = 100.0%` (`0.0 pp`)**; `Cairn Systems (21)` `52.38%` (`11/21`) Pass@1 / `66.67%` (`14/21`) Comp@1 / `33.33%` Clippy → Pass@1 **`QR_q = 100.0%` (`0.0 pp`)**, Compile@1 `QR_q = 92.85%` (`−4.77 pp`). Full 38-probe matrix, BF16 reference traces, and per-task `cairn.trace.v1` JSONL files live in `benchmarks/laptop_wall_4gb/results/`.)*
 
 ---
 
 ## 4. Key Takeaways & Excluded Ecosystem Models
 
 1. **The `2B–3B` 4-Bit Quantization Trap is real across 3 independent architectures:** `Q4_K_M` cost **`−13.3 pp`** on `Qwen3.5-2B`, **`−23.3 pp`** on `MiniCPM5-2B` (and halved Systems Compile@1), and **`−23.8 pp` Systems Compile@1** on `Motif-Rust-3B v1`. Upgrading to `Q6_K`/`Q8_0` stays 100% inside `4 GB VRAM` at `60–92 tok/s`.
-2. **Off-VRAM embedding tables (`PLE` / `Engram`) are a major consumer-GPU multiplier:** `Gemma-4-E2B-it` (`2.893 GiB` file) uses **1,300 MiB less dGPU VRAM** than `Motif-Rust-3B Q6_K` while running at **`80 tok/s`** and achieving **`52.4%` blind Systems Rust Pass@1** (`3.67×` higher than `Motif-Rust-3B Q6_K`, `2.75×` higher than `Qwen3.5-4B Q4_K_M`, with `0` thinking tokens). This empirically validates Cairn's architectural focus on host-RAM conditional memory (`Engram`) for `Cadenza`.
-3. **Never rely on silent WDDM spillover:** When `Qwen3.5-4B Q6_K` (`3.284 GiB`) crossed the wall under `-ngl 99 -fit off`, decode collapsed **`3.8×`** while `Shared Δ` scaled up to `433.6 MiB`. Explicit **`-fit on`** cut Dedicated VRAM by **`−1,050 MiB`** and beat silent spillover by **`+16.8%`**.
+2. **Off-VRAM embedding tables (`PLE` / `Engram`) deliver zero-loss 4-bit retention and reshape the `4 GB` frontier:** `Gemma-4-E2B-it` (`5.10B` total params, `2.893 GiB` file) uses **1,300 MiB less dGPU VRAM** than `Motif-Rust-3B Q6_K` while running at **`80 tok/s`** (`0` thinking tokens), holding exact **`QR_q = 100.0%` (`0.0 pp`)** against unquantized `BF16` on **both** blind `MultiPL-E` (`26/30 = 86.7%`) and blind `Cairn Systems` (`11/21 = 52.4%`, **`3.67×`** `Motif-Rust-3B Q6_K` and `2.75×` `Qwen3.5-4B Q4_K_M`). Conversely, on **`SYSUSELab/RustEvo2` (`N=50`)**, our compact specialist `Motif-Rust-3B v1 Q6_K` still leads by **`+12.0 pp`** Raw Pass@1 (`66.0%` vs `54.0%`, `+R1` `74.0%` vs `60.0%`) in `5.7×` fewer tokens (`46.4` vs `266.5`). This empirically validates Cairn's architectural focus on host-RAM conditional memory (`Engram`) for `Cadenza` alongside domain-verified RLVR.
+3. **Never rely on silent WDDM spillover (and watch concurrent browser/desktop VRAM):** When `Qwen3.5-4B Q6_K` (`3.284 GiB`) crossed the wall under `-ngl 99 -fit off`, decode collapsed **`3.8×`** while `Shared Δ` scaled up to `433.6 MiB`. Explicit **`-fit on`** cut Dedicated VRAM by **`−1,050 MiB`** and beat silent spillover by **`+16.8%`**. Likewise, in the concurrent headless Chrome `cairn-motif-ui` suite (`12` tasks, `4,096`-token cap), `Gemma-4-E2B-it Q4_K_M (non-thinking)` hit `0.4583` raw Mean Reward (`2.04×` `Qwen3.5-4B`'s `0.2250`, `64.65` vs `29.16 tok/s`; `+R1` `0.5042` vs `0.5625`), while bounded `think@1024` clipped `6/12` apps and dropped raw reward to `0.2458` (`+R1` `0.4875`). With live desktop apps (`1.29–1.51 GiB` baseline) + Chrome 145 running alongside `llama-server`, dGPU `Shared Δ` reached `172.7–200.4 MiB` (similar to `Qwen3.5-4B`'s `205.2 MiB` standalone+Chrome).
 4. **Verified ecosystem exclusions on `4 GB` laptops:**
    - `google/gemma-4-E4B-it (Q4_K_M)` = **`4.635 GiB`** (exceeds physical `4.00 GiB` VRAM before KV cache or Windows DWM).
    - `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B` = official HF repo ships **BF16-only (`7.677 GiB`)** and requires unmerged `llama.cpp PR #32766` (`dory` architecture absent from stock `llama.cpp b13559`).
