@@ -1,0 +1,40 @@
+{
+  "model": "Dory2.0-4B-Q4_K_M-K4",
+  "num_loops": 4,
+  "kv_mode": "last_loop",
+  "quantization": "Q4_K_M",
+  "gguf_file": "NVIDIA-Nemotron-Labs-Dory2.0-4B-Q4_K_M.gguf",
+  "gguf_gib": 2.573,
+  "memory": {
+    "baseline_dedicated_mib": 517.0,
+    "peak_dedicated_mib": 3284.0,
+    "dedicated_delta_mib": 2767.0,
+    "baseline_shared_mib": 3.3,
+    "peak_shared_mib": 90.2,
+    "shared_delta_mib": 86.9,
+    "true_full_gpu": true,
+    "samples": 269
+  },
+  "suites": {
+    "multiple_e_humaneval_rs": {
+      "n": 30,
+      "compile_at_1_pct": 63.33,
+      "pass_at_1_pct": 53.33,
+      "clippy_clean_pct": 63.33,
+      "bc_err_pct": 3.33,
+      "type_trait_err_pct": 26.67,
+      "mean_tokens": 119.1,
+      "mean_decode_tps": 21.4
+    },
+    "cairn_systems": {
+      "n": 21,
+      "compile_at_1_pct": 19.05,
+      "pass_at_1_pct": 19.05,
+      "clippy_clean_pct": 9.52,
+      "bc_err_pct": 23.81,
+      "type_trait_err_pct": 38.1,
+      "mean_tokens": 344.0,
+      "mean_decode_tps": 21.19
+    }
+  }
+}

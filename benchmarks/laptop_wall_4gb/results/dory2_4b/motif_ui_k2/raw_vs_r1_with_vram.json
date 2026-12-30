@@ -1,0 +1,42 @@
+{
+  "exit_code": 0,
+  "memory": {
+    "baseline_dedicated_mib": 453.0,
+    "peak_dedicated_mib": 3152.0,
+    "dedicated_delta_mib": 2699.0,
+    "baseline_shared_mib": 3.0,
+    "peak_shared_mib": 89.0,
+    "shared_delta_mib": 86.0,
+    "true_full_gpu": true,
+    "samples": 52
+  },
+  "raw": {
+    "n": 12,
+    "mean_reward": 0.1958,
+    "typecheck_ok": 25.0,
+    "build_ok": 25.0,
+    "runtime_clean": 25.0,
+    "responsive_clean": 25.0,
+    "wcag_contrast_clean": 25.0,
+    "a11y_clean": 8.33,
+    "anti_slop_clean": 25.0,
+    "behavior_passed": 0.0,
+    "passed_all": 0.0
+  },
+  "plus_r1": {
+    "n": 12,
+    "mean_reward": 0.4917,
+    "typecheck_ok": 58.33,
+    "build_ok": 58.33,
+    "runtime_clean": 58.33,
+    "responsive_clean": 58.33,
+    "wcag_contrast_clean": 58.33,
+    "a11y_clean": 41.67,
+    "anti_slop_clean": 58.33,
+    "behavior_passed": 8.33,
+    "passed_all": 8.33
+  },
+  "mean_tokens": 2196.8,
+  "mean_tok_per_s": 35.34,
+  "mean_reasoning_chars": 0.0
+}

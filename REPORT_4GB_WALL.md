@@ -71,3 +71,39 @@ All evaluations ran deterministically (`temp=0.0`, `--reasoning off`, `max_token
    - `nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B` = official HF repo ships **BF16-only (`7.677 GiB`)** and requires unmerged `llama.cpp PR #32766` (`dory` architecture absent from stock `llama.cpp b13559`).
 
 *(Note on `baseline_shared_mib` during multi-hour runs: Windows CUDA driver staging uses `~80–127 MiB` dGPU Shared baseline; `Gemma-4-E2B-it` hit `127.1 MiB` during its 51-task run right at the `128 MiB` threshold while keeping `2174 MiB` Dedicated and `80.0 tok/s` — zero PCIe thrashing. Also note `+3.3` to `+6.7 pp` `QR_q > 100%` on `N=30` reflects greedy tie-breaking variance across `CUDA sm_86` vs `PyTorch T4 FP16` kernels.)*
+
+---
+
+## 5. Addendum (December 30, 2026) — NVIDIA `Dory2.0-4B` Looped `Q4_K_M` (`K=1..4`, PR `#32766`)
+
+We built `shan18/llama.cpp@nemotron-academia` (`PR #32766`, CUDA `sm_86`, `381/381`) inside WSL2 Ubuntu 26.04 and benchmarked community quant **`maternion/Nemotron-Labs-Dory2.0-4B-GGUF` `Q4_K_M` (`2.573 GiB`)** on the exact same **`RTX 3050m 4 GB`** (`8K Q8_0 KV`, `--no-context-shift --flash-attn on`) with dGPU-LUID-isolated Windows WDDM Shared GPU Memory polling. Script & raw traces: [`benchmarks/laptop_wall_4gb/bench_dory2_4gb.py`](benchmarks/laptop_wall_4gb/bench_dory2_4gb.py), [`results/dory2_4b/`](benchmarks/laptop_wall_4gb/results/dory2_4b/).
+
+### 5.1 `Last-Loop KV` vs `Per-Loop KV` Hardware Matrix (`8K Q8_0 KV`)
+
+| Profile | Loops `K` | KV Mode | Peak Ded. MiB (+Δ) | dGPU Shared Δ | Prefill `tok/s` | Decode `tok/s` | True Full-GPU |
+|---|---:|---|---:|---:|---:|---:|---|
+| `k1_last_loop_8k_q8` | 1 | `last_loop` | `3706` (`+1237`)* | **`75.5 MiB`** | `326.74` | **`51.00`** | ✅ |
+| `k2_last_loop_8k_q8` | 2 | `last_loop` | `3523` (`+2736`) | **`76.1 MiB`** | `147.30` | `29.65` | ✅ |
+| `k3_last_loop_8k_q8` | 3 | `last_loop` | `3451` (`+2675`) | **`76.3 MiB`** | `92.32` | `20.91` | ✅ |
+| **`k4_last_loop_8k_q8`** | **4** | **`last_loop`** | **`3548` (`+2762`)** | **`90.0 MiB`** | **`131.54`** | **`19.08`** | ✅ |
+| `k4_per_loop_8k_q8` | 4 | `per_loop` | `3905` (`+3143`) | **`229.0 MiB`** | `26.55` (`−4.95×`) | `12.07` (`−1.58×`) | ❌ WDDM spill |
+
+*(\*Transient desktop baseline was `2,469 MiB` during `K=1` only; `K=2..4` started from `762–787 MiB`.)*
+
+### 5.2 Blind 51-Task Rust Loop Scaling (`--reasoning off`, `max_tokens=1024`, `rustc 1.98`)
+
+| Config | `ME [0..29]` Pass@1 | `ME` Comp@1 | `ME` TT Err | `ME` Avg Tok | `Systems (21)` Pass@1 | `Systems` Comp@1 | `Systems` Clippy | Decode `tok/s` | Peak Ded. MiB | Shared Δ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Dory2.0-4B Q4_K_M` (`K=1`) | `40.0%` | `50.0%` | `46.7%` | `185.8` | `14.3%` | `14.3%` | `9.5%` | `50.7 / 49.4` | `3185` | `86.4 MiB` |
+| **`Dory2.0-4B Q4_K_M` (`K=4`)** | **`53.3%` (`+13.3`)** | **`63.3%` (`+13.3`)** | **`26.7%`** | **`119.1` (`−35.9%`)** | **`19.1%` (`+4.8`)** | **`19.1%`** | `9.5%` | `21.4 / 21.2` | `3284` | **`86.9 MiB` (`+0.5`)** |
+
+**Key finding:** `Q4_K_M` **does NOT break `Dory2.0-4B`'s latent recurrence** on a `4 GB` laptop — going `K=1 → K=4` adds only **`+0.5 MiB`** dGPU Shared Δ while lifting blind `MultiPL-E` Pass@1 and Compile@1 by **`+13.3 pp`** and cutting output tokens by **`−35.9%`**. Still, in non-thinking Rust it trails `Gemma-4-E2B-it Q4_K_M` (`86.7% / 52.4%`) and `Motif-Rust-3B v1 Q6_K` (`90.0% / 14.3%`, Systems Comp `66.7%`).
+
+### 5.3 `cairn-motif-ui` (`12` Chrome Playwright Tasks, `K=2`, `non_thinking`) & Live Russian Audit
+
+- **`cairn-motif-ui` (`K=2`, `last_loop`, `4096` tok, Peak `3152 MiB`, Shared Δ `86.0 MiB`, `true_full_gpu=True`, `35.34 tok/s`, `2196.8` avg tok):**
+  - **Raw (v0):** `Pass@1 = 0.0%`, `TSC/Build/Runtime/Resp/WCAG/Anti-Slop = 25.0%`, `A11y = 8.3%`, `Behavior = 0.0%`, **`Mean Reward = 0.1958`**.
+  - **After `+R1` Compiler + Playwright Feedback:** **`Pass+R1 = 8.3%` (`1/12` — first model in Cairn's history to pass all 8 checks incl. Playwright on `inference_pricing_calculator`!)**, `TSC/Build/Runtime/Resp/WCAG/Anti-Slop = 58.3%`, `A11y = 41.7%`, `Behavior = 8.3%`, **`Mean Reward = 0.4917`**.
+- **6-Prompt Live Russian Audit (`K=2` & `K=4`, `--reasoning-budget 1024`, `max_tokens=1536`, [`dory2_ru_audit.md`](benchmarks/laptop_wall_4gb/results/dory2_4b/dory2_ru_audit.md)):**
+  - **Strong underlying reasoning & code:** Both `K=2` and `K=4` solved `group_anagrams` correctly (`sorted(word.casefold())`/`lower()`, outperforming both Base `Qwen3.5-4B` and `Motif-4B v2`), nailed both bugs in `03_bug_fix`, gave the sharpest PCIe + RAM-offload explanation in `06_ru_explanation`, and refused fake `stdsql.async_migrate` (`K=4` clean; `K=2` invented `flysql`).
+  - **Untrained Russian flaws:** noticeable grammar/gender errors (*«последнюю возможную окно»*, *«в первом комнатах»*), occasional CJK leak (`累积` at `K=2`), English drift (`<html lang="en">` at `K=4`), and truncated Pomodoro HTMLs because `--reasoning-budget 1024` consumed most of `max_tokens=1536`. This confirms `Dory2.0-4B` has strong latent capacity for Russian once post-trained on clean RU+EN `Sampled OPD` + `RLVR` on grant GPUs (`L40S/A100/H100`).

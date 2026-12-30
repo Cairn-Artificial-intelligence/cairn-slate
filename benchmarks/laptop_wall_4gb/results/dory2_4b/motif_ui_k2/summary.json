@@ -1,0 +1,57 @@
+{
+  "run_id": "motif-ui-dory2-k2",
+  "backend": "openai",
+  "summaries": [
+    {
+      "model": "Dory2.0-4B-Q4_K_M-K2",
+      "n": 12,
+      "pass_all_pct": 0.0,
+      "pass_with_repair_pct": 8.33,
+      "typecheck_pct": 25.0,
+      "build_pct": 25.0,
+      "runtime_clean_pct": 25.0,
+      "responsive_clean_pct": 25.0,
+      "wcag_contrast_clean_pct": 25.0,
+      "a11y_clean_pct": 8.33,
+      "anti_slop_clean_pct": 25.0,
+      "behavior_passed_pct": 0.0,
+      "mean_reward": 0.1958,
+      "mean_tokens": 2196.8,
+      "mean_tok_per_s": 35.34,
+      "mean_reasoning_chars": 0.0,
+      "mean_verify_ms": 2151.2,
+      "by_category": {
+        "dashboards": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.425
+        },
+        "dialogs": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.0
+        },
+        "forms": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.0
+        },
+        "navigation": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.375
+        },
+        "tables": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.375
+        },
+        "telemetry": {
+          "n": 2,
+          "pass_all_pct": 0.0,
+          "mean_reward": 0.0
+        }
+      }
+    }
+  ]
+}
