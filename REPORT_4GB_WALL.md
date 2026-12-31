@@ -1,7 +1,7 @@
 # CAIRN-TR-2026-07 — The 4 GB Laptop Wall
 
 **Title:** *The 4 GB Laptop Wall: Silent WDDM Spillover, Multi-Architecture Quantization Cliffs, and Real Consumer Usability of $\le$4B Models*  
-**Status:** `Verified & Published` (December 31, 2026 — updated with `Dory2.0-4B Q4_K_M K=1..4`)  
+**Status:** `Verified & Published` (December 31, 2026 — updated with `Dory2.0-4B Q4_K_M K=1..4`) · [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25836791.svg)](https://doi.org/10.5281/zenodo.25836791)  
 **Lab:** [Cairn Artificial Intelligence](https://cairnlab.cv) · **Hub:** [huggingface.co/CairnLab](https://huggingface.co/CairnLab)  
 **Hardware:** Windows 10, `NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB)`, `llama.cpp b13559` (`CUDA 13.5`, commit `6a72ead81`), `rustc 1.98.0` / `clippy 0.1.98`  
 **Raw Data & Scripts:** [`benchmarks/laptop_wall_4gb/`](benchmarks/laptop_wall_4gb/) · [`report_4gb_wall.json`](report_4gb_wall.json) · PDF [`paper/cairn_tr_2026_07_4gb_laptop_wall.pdf`](paper/cairn_tr_2026_07_4gb_laptop_wall.pdf)
