@@ -1,7 +1,7 @@
 # CAIRN-TR-2026-07 — The 4 GB Laptop Wall
 
 **Title:** *The 4 GB Laptop Wall: Silent WDDM Spillover, Multi-Architecture Quantization Cliffs, and Real Consumer Usability of $\le$4B Models*  
-**Status:** `Verified & Published` (December 25, 2026)  
+**Status:** `Verified & Published` (December 31, 2026 — updated with `Dory2.0-4B Q4_K_M K=1..4`)  
 **Lab:** [Cairn Artificial Intelligence](https://cairnlab.cv) · **Hub:** [huggingface.co/CairnLab](https://huggingface.co/CairnLab)  
 **Hardware:** Windows 10, `NVIDIA GeForce RTX 3050 Laptop GPU (4096 MiB)`, `llama.cpp b13559` (`CUDA 13.5`, commit `6a72ead81`), `rustc 1.98.0` / `clippy 0.1.98`  
 **Raw Data & Scripts:** [`benchmarks/laptop_wall_4gb/`](benchmarks/laptop_wall_4gb/) · [`report_4gb_wall.json`](report_4gb_wall.json) · PDF [`paper/cairn_tr_2026_07_4gb_laptop_wall.pdf`](paper/cairn_tr_2026_07_4gb_laptop_wall.pdf)
@@ -75,6 +75,8 @@ All evaluations ran deterministically (`temp=0.0`, `--reasoning off`, `max_token
 ---
 
 ## 5. Addendum (December 30, 2026) — NVIDIA `Dory2.0-4B` Looped `Q4_K_M` (`K=1..4`, PR `#32766`)
+
+![Dory2.0-4B Looped Recurrence on 4 GB VRAM](assets/dory2_loop_wall.png)
 
 We built `shan18/llama.cpp@nemotron-academia` (`PR #32766`, CUDA `sm_86`, `381/381`) inside WSL2 Ubuntu 26.04 and benchmarked community quant **`maternion/Nemotron-Labs-Dory2.0-4B-GGUF` `Q4_K_M` (`2.573 GiB`)** on the exact same **`RTX 3050m 4 GB`** (`8K Q8_0 KV`, `--no-context-shift --flash-attn on`) with dGPU-LUID-isolated Windows WDDM Shared GPU Memory polling. Script & raw traces: [`benchmarks/laptop_wall_4gb/bench_dory2_4gb.py`](benchmarks/laptop_wall_4gb/bench_dory2_4gb.py), [`results/dory2_4b/`](benchmarks/laptop_wall_4gb/results/dory2_4b/).
 

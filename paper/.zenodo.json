@@ -2,8 +2,8 @@
   "title": "The 4 GB Laptop Wall: Silent WDDM Spillover, Multi-Architecture Quantization Cliffs, and Real Consumer Usability of <=4B Language Models",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-25",
-  "description": "Empirical consumer-hardware study across 9 GGUF operating points (1.193-3.284 GiB, 4 architectures: Qwen3.5-2B, MiniCPM5-2B, Motif-Rust-3B v1, Qwen3.5-4B, Gemma-4-E2B-it), 38 hardware matrix probes, and 51 blind rustc/clippy-driver Rust tasks on a physical Windows 10 RTX 3050 Laptop GPU (4096 MiB) using llama.cpp b13559 with dGPU-LUID-isolated WDDM Shared GPU telemetry. Documents silent WDDM spillover on Qwen3.5-4B Q6_K (Shared delta 172.6->433.6 MiB, 3.8x slower vs Q4_K_M; -fit on saves 1050 MiB VRAM and runs +16.8% faster), the multi-architecture 2B-3B Q4_K_M quantization cliff (-13.3 pp Qwen3.5-2B, -23.3 pp MiniCPM5-2B, -23.8 pp Systems Compile Motif-Rust-3B), and Gemma-4-E2B-it's PLE efficiency (2174-2275 MiB Peak VRAM, 80-85 tok/s, 86.7% MultiPL-E, 52.4% Systems Rust Pass@1).",
+  "publication_date": "2026-12-31",
+  "description": "Empirical consumer-hardware study across 10 GGUF operating points (1.193-3.284 GiB, 5 architectures: Qwen3.5-2B, MiniCPM5-2B, Motif-Rust-3B v1, Qwen3.5-4B, Gemma-4-E2B-it, and NVIDIA-Nemotron-Labs-Dory2.0-4B), 43 hardware matrix probes (38 stock llama.cpp b13559 + 5 looped PR #32766), and 51 blind rustc/clippy-driver Rust tasks on a physical Windows 10 RTX 3050 Laptop GPU (4096 MiB) with dGPU-LUID-isolated WDDM Shared GPU telemetry. Documents silent WDDM spillover on Qwen3.5-4B Q6_K (Shared delta 172.6->433.6 MiB, 3.8x slower vs Q4_K_M; -fit on saves 1050 MiB VRAM and runs +16.8% faster), the multi-architecture 2B-3B Q4_K_M quantization cliff (-13.3 pp Qwen3.5-2B, -23.3 pp MiniCPM5-2B, -23.8 pp Systems Compile Motif-Rust-3B), Gemma-4-E2B-it's PLE efficiency (2174-2275 MiB Peak VRAM, 80-85 tok/s, 86.7% MultiPL-E, 52.4% Systems Rust Pass@1, exact QR_q = 100.0% vs BF16), and looped Dory2.0-4B Q4_K_M (K=1..4): last_loop KV stays fully on-GPU through K=4 (3548 MiB, 90.0 MiB Shared delta, 19.1 tok/s) whereas per_loop spills (229.0 MiB Shared delta, -4.95x prefill / -1.58x decode); K=1->K=4 lifts blind MultiPL-E Pass@1 by +13.3 pp and cuts tokens by -35.9% at +0.5 MiB Shared delta, and K=2 achieves the first 1/12 end-to-end Playwright+compiler UI pass (+R1 0.4917).",
   "creators": [
     {
       "name": "Cairn Artificial Intelligence",
@@ -20,7 +20,10 @@
     "GGUF",
     "llama.cpp",
     "Rust benchmark",
-    "per-layer embeddings"
+    "per-layer embeddings",
+    "Dory2.0",
+    "looped transformer",
+    "last-loop KV cache"
   ],
   "license": "cc-by-4.0",
   "access_right": "open",
@@ -36,5 +39,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Technical Report CAIRN-TR-2026-07. All code, logs, cairn.trace.v1 JSONL traces, and figures are open source under Apache-2.0."
+  "notes": "Technical Report CAIRN-TR-2026-07 (updated December 31, 2026 with verified Dory2.0-4B K=1..4 results). All code, logs, cairn.trace.v1 JSONL traces, and figures are open source under Apache-2.0. Contact: research@cairnlab.cv"
 }

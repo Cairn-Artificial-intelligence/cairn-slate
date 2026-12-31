@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.0cm]{geometry}
+\usepackage[margin=1.78cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
@@ -12,25 +12,28 @@
 \usepackage[hidelinks]{hyperref}
 
 \captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0.42em}
+\setlength{\parskip}{0.28em}
 \setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\bibfont}{\small}
 
-\title{\textbf{The 4\,GB Laptop Wall: Silent WDDM Spillover,\\Multi-Architecture Quantization Cliffs, and Real Consumer Usability\\of $\le$4B Language Models}}
+\title{\textbf{The 4\,GB Laptop Wall: Silent WDDM Spillover,\\Multi-Architecture Quantization Cliffs,\\and Real Consumer Usability of $\le$4B Language Models}}
 
 \author{
   \textbf{Cairn Artificial Intelligence}\\
-  Independent Open Research Lab \quad $\cdot$ \quad \href{https://cairnlab.cv}{cairnlab.cv}\\
+  Independent Open Research Lab \quad $\cdot$ \quad \href{https://cairnlab.cv}{cairnlab.cv} \quad $\cdot$ \quad \href{mailto:research@cairnlab.cv}{research@cairnlab.cv}\\
   \small\texttt{CAIRN-TR-2026-07} \quad $\cdot$ \quad Code \& Traces: \href{https://github.com/Cairn-Artificial-intelligence/cairn-slate}{github.com/Cairn-Artificial-intelligence/cairn-slate}
 }
 
-\date{December 2026}
+\date{December 31, 2026}
 
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-Even late-2026 ``local LLM'' leaderboards predominantly evaluate compact models on server GPUs (H200, RTX PRO 6000) with 80--96\,GB of memory. On a mainstream Windows laptop carrying a \textbf{4\,GB discrete GPU (\texttt{NVIDIA GeForce RTX 3050 Laptop GPU}, 4{,}096\,MiB)}, real usability breaks in two unmeasured ways: (i) \textbf{silent Windows WDDM Shared GPU spillover}, where over-budget models do not crash with an OOM error but quietly page weights and KV states across PCIe into system RAM, and (ii) \textbf{multi-architecture 4-bit quantization cliffs}, where default \texttt{Q4\_K\_M} weights strip up to \textbf{$-23.3$\,pp} of compiler-verified Rust Pass@1 even when \texttt{Q6\_K} or \texttt{Q8\_0} fits entirely on-GPU. Across \textbf{9 GGUF operating points (1.193--3.284\,GiB)} spanning 4 distinct architectures (\texttt{Qwen3.5-2B}, \texttt{MiniCPM5-2B}, \textsc{Motif-Rust-3B v1}, \texttt{Qwen3.5-4B}, and \texttt{Gemma-4-E2B-it}), \textbf{38 hardware matrix probes}, and \textbf{51 blind \texttt{rustc}/\texttt{clippy-driver} coding tasks}, we map the exact megabyte wall under \texttt{llama.cpp b13559}. We show that: (1) \texttt{Qwen3.5-4B Q6\_K} (3.284\,GiB) triggers silent spillover rising monotonically with context (Shared $\Delta$: $172.6 \to 433.6$\,MiB) and collapses decode speed \textbf{$3.8\times$} ($48.7 \to 12.4$\,tok/s), whereas explicit \texttt{-fit on} cuts Peak Dedicated VRAM by \textbf{$-1{,}050$\,MiB} and runs \textbf{$+16.8\%$} faster than silent spillover; (2) upgrading 2B--3B models from \texttt{Q4\_K\_M} to \texttt{Q6\_K}/\texttt{Q8\_0} stays 100\% on-GPU while recovering \textbf{$+16.7$\,pp} (\texttt{Qwen3.5-2B}), \textbf{$+20.0$\,pp} (\texttt{MiniCPM5-2B}), and \textbf{$+23.8$\,pp} Systems Compile@1 (\textsc{Motif-Rust-3B v1}); and (3) \textbf{\texttt{Gemma-4-E2B-it Q4\_K\_M}} (5.10B total parameters, 2.893\,GiB file on disk) occupies only \textbf{2{,}174--2{,}275\,MiB} Peak Dedicated VRAM thanks to Per-Layer Embeddings (PLE), delivering \textbf{80.0--84.8\,tok/s}, \textbf{86.7\%} blind \textsc{MultiPL-E} Pass@1, and \textbf{52.4\% (11/21)} blind Systems Rust Pass@1 (\textbf{$3.67\times$} \textsc{Motif-Rust-3B Q6\_K}) --- retaining \textbf{exact $\mathrm{QR}_q = 100.0\%$ ($0.0$\,pp)} against an unquantized \texttt{bfloat16} Colab T4 reference (9.549\,GiB peak VRAM) on both suites.
+Even late-2026 ``local LLM'' leaderboards predominantly evaluate compact models on server GPUs (H200, RTX PRO 6000) with 80--96\,GB of memory. On a mainstream Windows laptop carrying a \textbf{4\,GB discrete GPU (\texttt{NVIDIA GeForce RTX 3050 Laptop GPU}, 4{,}096\,MiB)}, real usability breaks in two unmeasured ways: (i) \textbf{silent Windows WDDM Shared GPU spillover}, where over-budget models do not crash with an OOM error but quietly page weights and KV states across PCIe into system RAM, and (ii) \textbf{multi-architecture 4-bit quantization cliffs}, where default \texttt{Q4\_K\_M} weights strip up to \textbf{$-23.3$\,pp} of compiler-verified Rust Pass@1 even when \texttt{Q6\_K} or \texttt{Q8\_0} fits entirely on-GPU. Across \textbf{10 GGUF operating points (1.193--3.284\,GiB)} spanning \textbf{5 distinct architectures} (\texttt{Qwen3.5-2B}, \texttt{MiniCPM5-2B}, \textsc{Motif-Rust-3B v1}, \texttt{Qwen3.5-4B}, \texttt{Gemma-4-E2B-it}, and \texttt{NVIDIA-Nemotron-Labs-Dory2.0-4B}), \textbf{43 hardware matrix probes} (38 stock \texttt{llama.cpp b13559} + 5 looped \texttt{PR \#32766}), and \textbf{51 blind \texttt{rustc}/\texttt{clippy-driver} coding tasks}, we map the exact megabyte wall on consumer hardware. We show that: (1) \texttt{Qwen3.5-4B Q6\_K} (3.284\,GiB) triggers silent spillover rising monotonically with context (Shared $\Delta$: $172.6 \to 433.6$\,MiB) and collapses decode speed \textbf{$3.8\times$} ($48.7 \to 12.4$\,tok/s), whereas explicit \texttt{-fit on} cuts Peak Dedicated VRAM by \textbf{$-1{,}050$\,MiB} and runs \textbf{$+16.8\%$} faster than silent spillover; (2) upgrading 2B--3B models from \texttt{Q4\_K\_M} to \texttt{Q6\_K}/\texttt{Q8\_0} stays 100\% on-GPU while recovering \textbf{$+16.7$\,pp} (\texttt{Qwen3.5-2B}), \textbf{$+20.0$\,pp} (\texttt{MiniCPM5-2B}), and \textbf{$+23.8$\,pp} Systems Compile@1 (\textsc{Motif-Rust-3B v1}); (3) \textbf{\texttt{Gemma-4-E2B-it Q4\_K\_M}} (5.10B total parameters, 2.893\,GiB file on disk) occupies only \textbf{2{,}174--2{,}275\,MiB} Peak Dedicated VRAM thanks to Per-Layer Embeddings (PLE), delivering \textbf{80.0--84.8\,tok/s}, \textbf{86.7\%} blind \textsc{MultiPL-E} Pass@1, and \textbf{52.4\% (11/21)} blind Systems Rust Pass@1 (\textbf{$3.67\times$} \textsc{Motif-Rust-3B Q6\_K}) --- retaining \textbf{exact $\mathrm{QR}_q = 100.0\%$ ($0.0$\,pp)} against an unquantized \texttt{bfloat16} Colab T4 reference (9.549\,GiB peak VRAM) on both suites; and (4) in \textbf{\texttt{Dory2.0-4B Q4\_K\_M}} (2.573\,GiB, looped depth $K=1..4$), \textbf{\texttt{last\_loop} KV caching} stays 100\% on-GPU through $K=4$ (3{,}548\,MiB Dedicated, 90.0\,MiB Shared $\Delta$, 19.1\,tok/s), whereas \texttt{per\_loop} KV triggers immediate WDDM spillover (229.0\,MiB Shared $\Delta$, \textbf{$-4.95\times$ prefill} and \textbf{$-1.58\times$ decode}), while scaling $K=1 \to K=4$ lifts blind \textsc{MultiPL-E} Pass@1 by \textbf{$+13.3$\,pp} and cuts output tokens by \textbf{$-35.9\%$} at only \textbf{$+0.5$\,MiB} extra Shared $\Delta$.
 \end{abstract}
 
 \section{Introduction}
@@ -40,28 +43,30 @@ A compact open-weight model is only useful to ordinary developers if it runs pre
   \item \textbf{One-size-fits-all \texttt{Q4\_K\_M} quantization:} While 4-bit weights preserve broad chat fluency at 7B--70B scale, strict compiler verification exposes far steeper precision sensitivity in 2B--3B models.
 \end{enumerate}
 
-This study (\texttt{CAIRN-TR-2026-07}) isolates the exact hardware and accuracy trade-offs across 9 GGUF operating points inside a single reproducible harness (\texttt{cairn-slate/benchmarks/laptop\_wall\_4gb/run\_laptop\_wall.py}).
+This study (\texttt{CAIRN-TR-2026-07}) isolates the exact hardware, precision, and recurrence trade-offs across \textbf{10 GGUF operating points} and \textbf{43 hardware probes} inside reproducible harnesses (\texttt{cairn-slate/benchmarks/laptop\_wall\_4gb/run\_laptop\_wall.py} and \texttt{bench\_dory2\_4gb.py}).
 
 \section{Measurement Methodology}
 \paragraph{Hardware and Runtime.} Windows~10, \texttt{NVIDIA GeForce RTX 3050 Laptop GPU (4096\,MiB)}, \texttt{llama.cpp b13559} (\texttt{CUDA 13.5}, commit \texttt{6a72ead81}), \texttt{-fa on -np 1 -b 128 -ub 64 --jinja --reasoning off}. Every hardware probe polls \texttt{nvidia-smi} Dedicated VRAM and the \textbf{dGPU-LUID-isolated} Windows counter \texttt{\textbackslash GPU Adapter Memory(luid\_0x00000000\_0x00012719\_phys\_0)\textbackslash Shared Usage} every 0.5\,s (retrying transient zero baselines up to $3\times$). Normal CUDA driver staging consumes $\sim$80--127\,MiB of dGPU Shared Usage; we flag silent WDDM spillover whenever Shared $\Delta \ge 128$\,MiB.
 
-\paragraph{Phase A (38 Hardware Matrix Probes).} Every GGUF from 1.193\,GiB to 3.284\,GiB is tested under \texttt{-ngl 99 -fit off} across four context/KV profiles (\texttt{4k\_f16}, \texttt{4k\_q8}, \texttt{8k\_q8}, \texttt{16k\_q8}) using a fixed 192-token deterministic Rust prompt (\texttt{temp=0.0}, \texttt{seed=2027}). The two files exceeding 2.8\,GiB (\texttt{Gemma-4-E2B-it Q4\_K\_M} and \texttt{Qwen3.5-4B Q6\_K}) add a fifth \texttt{8k\_q8\_autofit} (\texttt{-fit on}) probe comparing explicit CPU layer offloading against silent WDDM spillover.
+\paragraph{Phase A (38 Stock Hardware Matrix Probes).} Every stock-supported GGUF from 1.193\,GiB to 3.284\,GiB is tested under \texttt{-ngl 99 -fit off} across four context/KV profiles (\texttt{4k\_f16}, \texttt{4k\_q8}, \texttt{8k\_q8}, \texttt{16k\_q8}) using a fixed 192-token deterministic Rust prompt (\texttt{temp=0.0}, \texttt{seed=2027}). The two files exceeding 2.8\,GiB (\texttt{Gemma-4-E2B-it Q4\_K\_M} and \texttt{Qwen3.5-4B Q6\_K}) add a fifth \texttt{8k\_q8\_autofit} (\texttt{-fit on}) probe comparing explicit CPU layer offloading against silent WDDM spillover.
 
-\paragraph{Phase B (51-Task Compiler-Verified Rust \texttt{QR\_q}).} Each model is evaluated blind and deterministically (\texttt{temp=0.0}, \texttt{max\_tokens=1024}, \texttt{--reasoning off}) on \textsc{MultiPL-E humaneval-rs [0..29]} ($N=30$) \citep{benallal2022multiple} and \textsc{Cairn Rust Systems} ($N=21$, local \texttt{rustc 1.98.0} / \texttt{clippy 0.1.98}). Quantization Retention $\mathrm{QR}_q = \mathrm{Pass@1}_q / \mathrm{Pass@1}_{\mathrm{ref}}$ compares against verified T4 FP16 non-thinking references from \texttt{CAIRN-TR-2026-03} \citep{cairn2026rust}. Because \texttt{Gemma-4-E2B-it} overflows raw FP16 on Turing \texttt{sm\_75}, its reference was measured separately in unquantized \texttt{torch.bfloat16} on Colab Tesla~T4 (\texttt{AutoModelForCausalLM}, \texttt{attn=eager}, 988/988 BF16 tensors, 9.549\,GiB peak VRAM, 0 leaked think tags). \textsc{Motif-Rust-3B v1} local 51-task rows are reused directly from its verified release run under the same GPU, runtime, and compiler.
+\paragraph{Phase B (51-Task Compiler-Verified Rust \texttt{QR\_q}).} Each model is evaluated blind and deterministically (\texttt{temp=0.0}, \texttt{max\_tokens=1024}, \texttt{--reasoning off}) on \textsc{MultiPL-E humaneval-rs [0..29]} ($N=30$) \citep{benallal2022multiple} and \textsc{Cairn Rust Systems} ($N=21$, local \texttt{rustc 1.98.0} / \texttt{clippy 0.1.98}). Quantization Retention $\mathrm{QR}_q = \mathrm{Pass@1}_q / \mathrm{Pass@1}_{\mathrm{ref}}$ compares against verified T4 FP16 non-thinking references from \texttt{CAIRN-TR-2026-03B} \citep{cairn2026rust}. Because \texttt{Gemma-4-E2B-it} overflows raw FP16 on Turing \texttt{sm\_75}, its reference was measured separately in unquantized \texttt{torch.bfloat16} on Colab Tesla~T4 (\texttt{AutoModelForCausalLM}, \texttt{attn=eager}, 988/988 BF16 tensors, 9.549\,GiB peak VRAM, 0 leaked think tags). \textsc{Motif-Rust-3B v1} local 51-task rows are reused directly from its verified release run under the same GPU, runtime, and compiler.
 
-\section{Results}
-Figure~\ref{fig:wall} summarizes all four axes of the study. Table~\ref{tab:hw} reports the exact hardware wall transition, and Table~\ref{tab:qr} presents the complete 9-point accuracy, speed, and memory comparison.
+\paragraph{Phase C (Looped Recurrence Runtime, 5 Probes + 51-Task Rust + UI/RU Audits).} Because \texttt{NVIDIA-Nemotron-Labs-Dory2.0-4B} \citep{nvidia2026dory2} is absent from stock \texttt{b13559}, we compiled \texttt{shan18/llama.cpp@nemotron-academia} (\texttt{PR \#32766}) \citep{llamacpp_dory_pr2026} with CUDA~\texttt{sm\_86} (\texttt{CUDA 12.4}, \texttt{GCC 13}) inside WSL2 Ubuntu~26.04 and ran community quant \texttt{maternion/Nemotron-Labs-Dory2.0-4B-GGUF} \texttt{Q4\_K\_M} (2.573\,GiB, 8K \texttt{Q8\_0} KV, \texttt{--no-context-shift --flash-attn on}). Its driver harness (\texttt{bench\_dory2\_4gb.py}) polls the exact same host Windows~10 dGPU-LUID-isolated WDDM counter synchronously across 5 hardware probes (\texttt{k1..k4\_last\_loop\_8k\_q8} plus \texttt{k4\_per\_loop\_8k\_q8}), the identical 51-task blind Rust suite at $K=1$ and $K=4$, 12 concurrent-Chrome \texttt{cairn-motif-ui} React+TypeScript tasks at $K=2$, and a 6-prompt bilingual Russian live audit at $K=2$ and $K=4$.
 
-\begin{figure}[h]
+\section{Results (Stock \texttt{llama.cpp b13559}, 9 Operating Points)}
+Figure~\ref{fig:wall} summarizes all four axes of the stock \texttt{b13559} study. Table~\ref{tab:hw} reports the exact hardware wall transition, and Table~\ref{tab:qr} presents the complete 9-point accuracy, speed, and memory comparison.
+
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{figures/laptop_wall_4gb.png}
+\includegraphics[width=0.93\linewidth]{figures/laptop_wall_4gb.png}
 \caption{Four-panel summary of the 4\,GB Laptop Wall on \texttt{RTX 3050m (4096\,MiB, Windows~10, llama.cpp b13559)}. \textbf{(A)} Peak Dedicated VRAM and dGPU-isolated WDDM Shared $\Delta$ at 8K \texttt{Q8\_0} KV (\texttt{-ngl 99}); \textbf{(B)} decode throughput across context/KV profiles with \texttt{-fit on} stars; \textbf{(C)} blind \textsc{MultiPL-E} Pass@1 and \textsc{Cairn Systems} Compile@1; \textbf{(D)} consumer 4\,GB Pareto frontier.}
 \label{fig:wall}
 \end{figure}
 
-\begin{table}[h]
+\begin{table}[t]
 \centering
-\caption{Selected 8K \texttt{Q8\_0} KV hardware probes plus full wall-crossing sweep for \texttt{Qwen3.5-4B Q6\_K} (\texttt{RTX 3050m 4\,GB}).}
+\caption{Selected 8K \texttt{Q8\_0} KV hardware probes plus full wall-crossing sweep for \texttt{Qwen3.5-4B Q6\_K} (\texttt{RTX 3050m 4\,GB}, \texttt{llama.cpp b13559}).}
 \label{tab:hw}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}llrrrrrrl@{}}
@@ -86,7 +91,7 @@ Model (GGUF GiB) & Profile & Ctx / KV & Peak Ded. (MiB) & +$\Delta$ Ded. & Share
 \end{tabular}}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[t]
 \centering
 \caption{Blind 51-task Rust evaluation (\textsc{MultiPL-E [0..29]} + \textsc{Cairn Systems (21)}, \texttt{--reasoning off}, \texttt{RTX 3050m 4\,GB}).}
 \label{tab:qr}
@@ -118,18 +123,69 @@ Model (Quant, GiB) & Profile & ME Pass & ME Comp & $\mathrm{QR}_q$ ($\Delta$\,pp
   \item \textbf{4B quantization resilience meets the memory ceiling:} Unlike the 2B--3B models, \texttt{Qwen3.5-4B Q4\_K\_M} retained \textbf{94.7\%} of FP16 Pass@1 (60.0\% vs.\ 63.3\%, Systems Pass@1 19.1\%) right below the wall (3{,}623\,MiB, 46.1\,tok/s). Its \texttt{Q6\_K} build reached 70.0\% ME Pass@1 only through CPU offloading at 13.8\,tok/s.
 \end{enumerate}
 
-\section{Verified Ecosystem Gaps on 4\,GB Laptops}
-Two prominent late-2026 models could not be included inside stock \texttt{llama.cpp b13559} on 4\,GB VRAM:
+\section{Looped Recurrence Under the 4\,GB Wall (\texttt{Dory2.0-4B})}
+Weight-tied recurrence is often dismissed on laptops because naive per-loop KV caching multiplies attention memory by $K$. \texttt{NVIDIA-Nemotron-Labs-Dory2.0-4B} \citep{nvidia2026dory2} pairs 24 shared recurrent blocks (14 input + 24$\times K$ + 14 output; only 6 full-attention layers alongside 23 linear \texttt{Gated DeltaProduct} layers) with \textbf{\texttt{last\_loop} KV caching}, overwriting prior-loop KV states so attention cache stays constant for any $K \in \{1..4\}$. We test whether 4-bit quantization preserves that gain on a physical 4\,GB Windows~10 GPU via \texttt{llama.cpp PR \#32766} \citep{llamacpp_dory_pr2026} (Figure~\ref{fig:dory}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/dory2_loop_wall.png}
+\caption{\texttt{Dory2.0-4B Q4\_K\_M} (2.573\,GiB) on \texttt{RTX 3050m 4\,GB} (\texttt{llama.cpp PR \#32766}, 8K \texttt{Q8\_0} KV). \textbf{(A)} \texttt{last\_loop} stays fully on-GPU through $K=4$ (Shared $\Delta \le 90.0$\,MiB), whereas \texttt{per\_loop} spills over the 128\,MiB WDDM threshold (229.0\,MiB) and collapses prefill \textbf{$-4.95\times$}; \textbf{(B)} scaling $K=1 \to K=4$ lifts blind Rust accuracy at constant VRAM ($+0.5$\,MiB Shared $\Delta$) while cutting output length \textbf{$-35.9\%$}.}
+\label{fig:dory}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\texttt{Last-Loop KV} vs.\ \texttt{Per-Loop KV} hardware matrix for \texttt{Dory2.0-4B Q4\_K\_M} (2.573\,GiB, 8K \texttt{Q8\_0} KV, \texttt{RTX 3050m 4\,GB}).}
+\label{tab:dory_hw}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrcrrrrrl@{}}
+\toprule
+Profile & Loops $K$ & KV Mode & Peak Ded. (MiB) & +$\Delta$ Ded. & Shared $\Delta$ & Prefill tok/s & Decode tok/s & Status \\
+\midrule
+\texttt{k1\_last\_loop\_8k\_q8} & 1 & \texttt{last\_loop} & 3706 & +1237$^*$ & \textbf{75.5} & 326.74 & \textbf{51.00} & Full GPU \\
+\texttt{k2\_last\_loop\_8k\_q8} & 2 & \texttt{last\_loop} & 3523 & +2736 & \textbf{76.1} & 147.30 & 29.65 & Full GPU \\
+\texttt{k3\_last\_loop\_8k\_q8} & 3 & \texttt{last\_loop} & 3451 & +2675 & \textbf{76.3} & 92.32 & 20.91 & Full GPU \\
+\textbf{\texttt{k4\_last\_loop\_8k\_q8}} & \textbf{4} & \textbf{\texttt{last\_loop}} & \textbf{3548} & +2762 & \textbf{90.0} & \textbf{131.54} & \textbf{19.08} & Full GPU \\
+\midrule
+\texttt{k4\_per\_loop\_8k\_q8} & 4 & \texttt{per\_loop} & 3905 & +3143 & \textbf{229.0} & 26.55 ($-4.95\times$) & 12.07 ($-1.58\times$) & WDDM Spill \\
+\bottomrule
+\end{tabular}}
+\\[0.25em]
+\raggedright\scriptsize $^*$ A transient desktop allocation raised the \texttt{K=1} baseline to 2{,}469\,MiB (Peak 3{,}706\,MiB); \texttt{K=2..4} started from clean 762--787\,MiB idle baselines.
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Blind 51-task Rust loop scaling for \texttt{Dory2.0-4B Q4\_K\_M} (\texttt{last\_loop}, \texttt{--reasoning off}, \texttt{max\_tokens=1024}, \texttt{rustc 1.98.0}).}
+\label{tab:dory_rust}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Config & ME Pass & ME Comp & ME TT Err & ME Avg Tok & Sys Pass & Sys Comp & Sys Clippy & tok/s (ME/Sys) & Peak MiB & Shr $\Delta$ \\
+\midrule
+\texttt{Dory2.0-4B Q4\_K\_M} ($K=1$) & 40.0\% & 50.0\% & 46.7\% & 185.8 & 14.3\% & 14.3\% & 9.5\% & 50.7 / 49.4 & 3185 & 86.4 \\
+\textbf{\texttt{Dory2.0-4B Q4\_K\_M} ($K=4$)} & \textbf{53.3\%} & \textbf{63.3\%} & \textbf{26.7\%} & \textbf{119.1} & \textbf{19.1\%} & \textbf{19.1\%} & 9.5\% & 21.4 / 21.2 & 3284 & \textbf{86.9} \\
+\midrule
+\textit{Delta ($K=1 \to K=4$)} & \textbf{+13.3\,pp} & \textbf{+13.3\,pp} & \textbf{$-20.0$\,pp} & \textbf{$-35.9\%$} & \textbf{+4.8\,pp} & \textbf{+4.8\,pp} & 0.0\,pp & $-2.37\times$ / $-2.33\times$ & $+99$ & \textbf{+0.5} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{4-Bit Quantization Preserves Recurrence Without KV Spillover.}
+As Table~\ref{tab:dory_hw} shows, \texttt{last\_loop} holds \texttt{Dory2.0-4B Q4\_K\_M} fully on-GPU across every loop depth ($K=1..4$, Shared $\Delta$: $75.5 \to 90.0$\,MiB), whereas switching to \texttt{per\_loop} at $K=4$ pushes Peak Dedicated to 3{,}905\,MiB and Shared $\Delta$ to 229.0\,MiB, collapsing prefill \textbf{$-4.95\times$} ($131.54 \to 26.55$\,tok/s) and decode \textbf{$-1.58\times$} ($19.08 \to 12.07$\,tok/s). On the blind 51-task Rust suite (Table~\ref{tab:dory_rust}), \texttt{Q4\_K\_M} does not break latent recurrence: scaling $K=1 \to K=4$ adds just \textbf{$+0.5$\,MiB} Shared $\Delta$ ($86.4 \to 86.9$\,MiB) while raising \textsc{MultiPL-E} Pass@1 and Compile@1 by \textbf{$+13.3$\,pp}, slashing type/trait errors from $46.7\%$ to $26.7\%$ ($-20.0$\,pp), lifting \textsc{Cairn Systems} Pass@1 from $14.3\%$ to $19.1\%$ ($+4.8$\,pp), and compressing average \textsc{MultiPL-E} outputs by \textbf{$-35.9\%$} ($185.8 \to 119.1$ tokens). Note that Systems borrow-checker errors rose ($4.8\% \to 23.8\%$) as fewer candidates stopped early at type errors. In absolute non-thinking Rust accuracy, \texttt{Dory2.0-4B Q4\_K\_M} still trails \texttt{Gemma-4-E2B-it Q4\_K\_M} (86.7\% ME / 52.4\% Systems) and \textsc{Motif-Rust-3B v1 Q6\_K} (90.0\% ME / 14.3\% Systems, 66.7\% Systems Compile).
+
+\paragraph{Browser-Verified UI (\texttt{cairn-motif-ui}, $K=2$) and Bilingual Russian Audit.}
+Running \texttt{Dory2.0-4B Q4\_K\_M} ($K=2$, \texttt{last\_loop}, non-thinking, 4{,}096-token cap) concurrently with headless Chrome~145 across 12 React+TypeScript \texttt{cairn-motif-ui} tasks kept it fully on-GPU (Peak 3{,}152\,MiB, Shared $\Delta = 86.0$\,MiB, 35.34\,tok/s, 2{,}196.8 avg tokens). While Raw (v0) scored 0.1958 Mean Reward (25.0\% TSC/Build/Runtime/WCAG/Anti-Slop, 8.3\% A11y, 0.0\% Pass@1), a single compiler+Playwright repair round (\texttt{+R1}) lifted it to \textbf{0.4917 Mean Reward} (58.3\% TSC/Build/Runtime/Responsive/WCAG/Anti-Slop, 41.7\% A11y) and \textbf{8.3\% Pass+R1 (1/12 on \texttt{inference\_pricing\_calculator})} --- the \textbf{first model in our 4\,GB evaluation harness} to clear all 8 end-to-end checks including live Playwright behavior. On tokenizer fertility measured against \texttt{Qwen3.5-4B} (248K vocab), \texttt{Dory2.0-4B}'s 131K vocab is near-parity in English ($1.04\times$) and Russian prose ($1.05\times$), with modest overhead on Russian technical text ($1.17\times$) and mixed code+Russian ($1.21\times$). A 6-prompt live Russian audit ($K=2$ and $K=4$, \texttt{--reasoning-budget 1024}, \texttt{max\_tokens=1536}) confirmed strong underlying reasoning and code (both $K=2$ and $K=4$ solved \texttt{group\_anagrams} correctly, nailed both bugs in \texttt{03\_bug\_fix}, delivered the sharpest PCIe+RAM explanation in \texttt{06\_ru\_explanation}, and $K=4$ cleanly refused fake \texttt{stdsql.async\_migrate}), tempered by untrained Russian flaws (gender/case errors, one CJK bleed at $K=2$, English HTML drift at $K=4$, and truncated Pomodoro HTMLs under the 1{,}536-token cap). Together with its permissive \texttt{OpenMDW-1.1} license, this makes looped recurrence a compelling future target for both \textsc{Cadenza} and post-grant bilingual post-training once native \texttt{transformers}/PEFT support matures.
+
+\section{Remaining Hardware Exclusions and Limitations}
 \begin{itemize}
-  \item \textbf{\texttt{google/gemma-4-E4B-it (Q4\_K\_M)}:} 4.635\,GiB on disk exceeds physical 4{,}096\,MiB VRAM before allocating KV cache or Windows DWM overhead.
-  \item \textbf{\texttt{NVIDIA-Nemotron-Labs-Dory2.0-4B}} \citep{nvidia2026dory2}: The official Hugging Face repository currently ships \textbf{BF16-only (7.677\,GiB)} and depends on unmerged \texttt{llama.cpp PR \#32766} (absent from stock \texttt{b13559}). Measuring \texttt{Dory2.0-4B}'s quantization retention across loop depths $K = 1..4$ remains an open follow-up once PR \#32766 lands in mainline \texttt{llama.cpp}.
+  \item \textbf{Verified remaining hardware exclusion:} \texttt{google/gemma-4-E4B-it (Q4\_K\_M)} weighs \textbf{4.635\,GiB} on disk, exceeding physical 4{,}096\,MiB VRAM before allocating KV cache or Windows DWM overhead.
+  \item \textbf{\texttt{Dory2.0-4B} ecosystem and reference limits:} NVIDIA's official Hugging Face repository ships BF16-only (7.677\,GiB) and lacks standard \texttt{transformers} \texttt{auto\_map} modeling code (\texttt{124} effective \texttt{bf16} layers at $K=4$), while GGUF execution depends on unmerged \texttt{llama.cpp PR \#32766} and a community \texttt{Q4\_K\_M} quantization. Accordingly, we report cross-loop scaling ($K=1 \to K=4$) rather than $\mathrm{QR}_q$ against an unquantized T4 BF16 baseline.
+  \item \textbf{Scope and concurrent-app caveats:} We evaluate one Windows~10 WDDM reference laptop (\texttt{RTX 3050m 4\,GB}), greedy decoding (\texttt{temp=0.0}, non-thinking), and $N=51$ blind Rust tasks. \texttt{Gemma-4-E2B-it}'s 51-task Shared $\Delta$ landed at 127.1\,MiB (just below our 128\,MiB cutoff) while holding 2{,}174\,MiB Dedicated and 80.0\,tok/s, reflecting normal CUDA staging variance rather than thrashing. In follow-up concurrent-Chrome \texttt{cairn-motif-ui} tests (12 React+TS tasks, 4{,}096-token cap), \texttt{Gemma-4-E2B-it Q4\_K\_M} (non-thinking) achieved 0.4583 raw Mean Reward ($2.04\times$ \texttt{Qwen3.5-4B}'s 0.2250, 64.7 vs.\ 29.2\,tok/s; $+R1$: 0.5042 vs.\ 0.5625), whereas bounded \texttt{think@1024} clipped 6/12 responses at 4{,}096 tokens and dropped raw reward to 0.2458 ($+R1$: 0.4875); concurrent Chrome plus live desktop apps (1.29--1.51\,GiB baseline) pushed dGPU Shared $\Delta$ to 172.7--200.4\,MiB (matching \texttt{Qwen3.5-4B}'s 205.2\,MiB standalone+Chrome spill).
 \end{itemize}
 
-\section{Limitations}
-We evaluate one Windows~10 WDDM reference laptop (\texttt{RTX 3050m 4\,GB}), one inference backend (\texttt{llama.cpp b13559} \citep{llamacpp2026}), greedy decoding (\texttt{temp=0.0}, non-thinking), and $N=51$ blind Rust tasks. \texttt{Gemma-4-E2B-it}'s 51-task Shared $\Delta$ landed at 127.1\,MiB (just below our 128\,MiB cutoff) while holding 2{,}174\,MiB Dedicated and 80.0\,tok/s, reflecting normal CUDA staging variance rather than thrashing. In follow-up concurrent-Chrome \texttt{cairn-motif-ui} tests (12 React+TS tasks, 4{,}096-token cap), \texttt{Gemma-4-E2B-it Q4\_K\_M} (non-thinking) achieved 0.4583 raw Mean Reward ($2.04\times$ \texttt{Qwen3.5-4B}'s 0.2250, 64.7 vs.\ 29.2\,tok/s; $+R1$: 0.5042 vs.\ 0.5625), whereas bounded \texttt{think@1024} clipped 6/12 responses at 4{,}096 tokens and dropped raw reward to 0.2458 ($+R1$: 0.4875); concurrent Chrome plus live desktop apps (1.29--1.51\,GiB baseline) pushed dGPU Shared $\Delta$ to 172.7--200.4\,MiB (matching \texttt{Qwen3.5-4B}'s 205.2\,MiB standalone+Chrome spill).
-
 \section*{Artifacts and Reproducibility}
-All benchmark scripts, 38-probe hardware logs, per-task \texttt{cairn.trace.v1} JSONL files, and plotting code are released under Apache-2.0 at \url{https://github.com/Cairn-Artificial-intelligence/cairn-slate}.
+All benchmark scripts (\texttt{run\_laptop\_wall.py}, \texttt{bench\_dory2\_4gb.py}, \texttt{plot\_laptop\_wall.py}, \texttt{plot\_dory2\_wall.py}), 43 hardware probe records (38 stock + 5 looped), per-task \texttt{cairn.trace.v1} JSONL files, \texttt{results/dory2\_4b/} audit outputs, and figures are released under Apache-2.0 at \url{https://github.com/Cairn-Artificial-intelligence/cairn-slate}. Correspondence: \mbox{\href{mailto:research@cairnlab.cv}{research@cairnlab.cv}}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
